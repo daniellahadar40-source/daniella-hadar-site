@@ -62,7 +62,7 @@ export async function getCourseSlugs(): Promise<string[]> {
 export async function getArticles(): Promise<Article[]> {
   if (!isSanityConfigured) return fallbackArticles;
   const result = await fetchSanity<Article[]>(articlesQuery);
-  return result ?? fallbackArticles;
+  return result && result.length > 0 ? result : fallbackArticles;
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
@@ -76,14 +76,14 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 export async function getArticleSlugs(): Promise<string[]> {
   if (!isSanityConfigured) return fallbackArticles.map((article) => article.slug);
   const result = await fetchSanity<string[]>(articleSlugsQuery);
-  return result ?? fallbackArticles.map((article) => article.slug);
+  return result && result.length > 0 ? result : fallbackArticles.map((article) => article.slug);
 }
 
 // מחזיר רק המלצות שאושרו לפרסום במפורש (ראו שאילתת testimonialsQuery).
 export async function getTestimonials(): Promise<Testimonial[]> {
   if (!isSanityConfigured) return fallbackTestimonials;
   const result = await fetchSanity<Testimonial[]>(testimonialsQuery);
-  return result ?? fallbackTestimonials;
+  return result && result.length > 0 ? result : fallbackTestimonials;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

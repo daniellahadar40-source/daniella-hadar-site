@@ -54,7 +54,7 @@ export default function ContactActions({
         <Button
           href={`tel:${phone}`}
           variant="secondary"
-          className="min-w-40 gap-2 bg-white/70"
+          className="min-w-40 gap-2"
           aria-label={showValues ? `התקשרות אל ${phone}` : "התקשרות לדניאלה"}
         >
           <PhoneIcon width={19} height={19} aria-hidden="true" />
@@ -68,7 +68,7 @@ export default function ContactActions({
         <Button
           href={`mailto:${email}`}
           variant="secondary"
-          className="min-w-40 gap-2 bg-white/70"
+          className="min-w-40 gap-2"
           aria-label={showValues ? `שליחת מייל אל ${email}` : "שליחת מייל לדניאלה"}
         >
           <MailIcon width={19} height={19} aria-hidden="true" />

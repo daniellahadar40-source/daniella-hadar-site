@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
-import { MenuIcon, CloseIcon } from "@/components/ui/icons";
+import { MenuIcon, CloseIcon, LeafIcon } from "@/components/ui/icons";
 
 const navLinks = [
   { href: "/", label: "בית" },
   { href: "/courses", label: "קורסים" },
   { href: "/knowledge", label: "מרכז ידע" },
-  // "המלצות" הוסר זמנית מהניווט עד לקבלת המלצה מאושרת ראשונה; העמוד עצמו נשאר קיים ב-/testimonials.
+  { href: "/testimonials", label: "המלצות" },
   { href: "/about", label: "אודות" },
   { href: "/contact", label: "יצירת קשר" },
 ];
@@ -45,22 +45,13 @@ export default function Header() {
         aria-label="ניווט ראשי"
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-4 py-4 sm:px-6"
       >
-        <div className="flex items-center gap-2">
-          <Button href="/contact" className="hidden shrink-0 px-5 py-2 text-sm sm:inline-flex">
-            ליצירת קשר
-          </Button>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-ink/20 p-2 text-ink transition hover:bg-ink/5 lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "סגירת תפריט ניווט" : "פתיחת תפריט ניווט"}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <CloseIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
-          </button>
-        </div>
+        <Link href="/" className="flex shrink-0 items-center gap-1.5 leading-tight text-start" onClick={() => setOpen(false)}>
+          <LeafIcon width={17} height={18} className="shrink-0 text-sage" />
+          <span className="flex flex-col">
+            <span className="font-serif text-[22px] text-ink">דניאלה הדר</span>
+            <span className="text-xs text-smoked-blue">עובדת סוציאלית קלינית, מיצוי זכויות רפואיות</span>
+          </span>
+        </Link>
 
         <div className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => {
@@ -82,10 +73,22 @@ export default function Header() {
           })}
         </div>
 
-        <Link href="/" className="flex shrink-0 flex-col leading-tight text-start" onClick={() => setOpen(false)}>
-          <span className="font-serif text-[22px] text-ink">דניאלה הדר</span>
-          <span className="text-xs text-smoked-blue">עובדת סוציאלית קלינית, מיצוי זכויות רפואיות</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Button href="/contact" className="hidden shrink-0 px-5 py-2 text-sm sm:inline-flex">
+            ליצירת קשר
+          </Button>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-ink/20 p-2 text-ink transition hover:bg-ink/5 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "סגירת תפריט ניווט" : "פתיחת תפריט ניווט"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <CloseIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
+          </button>
+        </div>
       </nav>
 
       <nav
