@@ -10,7 +10,6 @@ const navLinks = [
   { href: "/", label: "בית" },
   { href: "/courses", label: "קורסים" },
   { href: "/knowledge", label: "מרכז ידע" },
-  { href: "/testimonials", label: "המלצות" },
   { href: "/about", label: "אודות" },
   { href: "/contact", label: "יצירת קשר" },
 ];

@@ -1,4 +1,4 @@
-import { getArticles, getCourses, getFaqs, getServices, getSiteSettings } from "@/lib/data";
+import { getArticles, getCourses, getFaqs, getServices, getSiteSettings, getTestimonials } from "@/lib/data";
 import { SITE_URL } from "@/lib/metadata";
 import { getNewsletterMode } from "@/lib/newsletter";
 import JsonLd from "@/components/JsonLd";
@@ -24,27 +24,6 @@ import {
 } from "@/components/ui/icons";
 import type { ServiceType } from "@/lib/types";
 
-// המלצות-לדוגמה בלבד, לצורך הדגמת הפריסה הוויזואלית של הסקשן. העדויות
-// האמיתיות של לקוחות דניאלה טרם אושרו בכתב לפרסום (ראו דרישות התוכן) —
-// לכן מוצג כאן תוכן-מציין מסומן בבירור ככזה, לא שמות/ציטוטים אמיתיים.
-const sampleTestimonials = [
-  {
-    quote: "טקסט לדוגמה: כאן יופיע ציטוט קצר של לקוח/ה שמתאר את החוויה מהליווי.",
-    name: "שם לדוגמה",
-    location: "עיר לדוגמה",
-  },
-  {
-    quote: "טקסט לדוגמה: כאן יופיע ציטוט קצר של לקוח/ה שמתאר את החוויה מהקורס.",
-    name: "שם לדוגמה",
-    location: "עיר לדוגמה",
-  },
-  {
-    quote: "טקסט לדוגמה: כאן יופיע ציטוט קצר של לקוח/ה שמתאר את התהליך מול הוועדה.",
-    name: "שם לדוגמה",
-    location: "עיר לדוגמה",
-  },
-] as const;
-
 const serviceIcons = {
   digital: LaptopIcon,
   zoom: VideoCallIcon,
@@ -60,12 +39,13 @@ const serviceCtaLabels = {
 } satisfies Record<ServiceType, string>;
 
 export default async function HomePage() {
-  const [courses, siteSettings, articles, services, faqs] = await Promise.all([
+  const [courses, siteSettings, articles, services, faqs, testimonials] = await Promise.all([
     getCourses(),
     getSiteSettings(),
     getArticles(),
     getServices(),
     getFaqs(),
+    getTestimonials(),
   ]);
 
   // "מוכן לאתר" = קורס שאושר לפרסום (פעיל) או שהוכרז רשמית כ"בקרוב". קורס
@@ -155,7 +135,7 @@ export default async function HomePage() {
 
             <div className="relative z-30 order-1 flex items-center px-4 py-10 sm:px-6 sm:py-14 md:order-2 md:ms-4 md:w-[56%] md:px-0 md:py-16 lg:ms-6">
               <div className="max-w-xl">
-                <h1 className="text-display font-serif font-normal leading-tight text-ink sm:text-display-lg lg:text-display-xl">
+                <h1 className="text-display font-serif font-bold leading-tight text-ink sm:text-display-lg lg:text-display-xl">
                   ידע מקצועי. ליווי אנושי.
                   <br />
                   יותר <span className="border-b-[3px] border-terracotta pb-0.5">בהירות</span> בדרך.
@@ -182,7 +162,7 @@ export default async function HomePage() {
       {/* ===== שלושה מסלולים ===== */}
       <Section className="text-center" ariaLabelledBy="paths-title">
         <SectionLabel centered>איך לעבוד איתי</SectionLabel>
-        <h2 id="paths-title" className="mt-3.5 text-h2 font-serif font-normal text-ink">
+        <h2 id="paths-title" className="mt-3.5 text-h2 font-serif font-bold text-ink">
           שלושה מסלולים, קצב אחד שלכם
         </h2>
         <div className="mt-12 grid grid-cols-1 md:flex md:flex-wrap">
@@ -200,7 +180,7 @@ export default async function HomePage() {
                 <Icon width={24} height={24} />
               </span>
               {service.label && <p className="mt-4 text-caption font-bold text-terracotta">{service.label}</p>}
-              <h3 className={`${service.label ? "mt-2" : "mt-4"} text-h3 font-serif font-normal text-ink`}>
+              <h3 className={`${service.label ? "mt-2" : "mt-4"} text-h3 font-serif font-bold text-ink`}>
                 {service.title}
               </h3>
               <p className="mx-auto mt-2.5 max-w-[260px] text-[15px] leading-relaxed text-ink/80">
@@ -219,7 +199,7 @@ export default async function HomePage() {
       <Section ariaLabelledBy="main-course-title" className="text-center">
         <h2
           id="main-course-title"
-          className="flex items-center justify-center gap-2.5 text-h2 font-serif font-normal text-ink"
+          className="flex items-center justify-center gap-2.5 text-h2 font-serif font-bold text-ink"
         >
           <GraduationCapIcon width={24} height={24} className="text-terracotta" />
           הקורסים הדיגיטליים
@@ -238,7 +218,7 @@ export default async function HomePage() {
                     : "הקורס המוביל"
                   : "הקורס הדיגיטלי המרכזי · בהכנה"}
               </span>
-              <h3 className="mt-5 text-h2 font-serif font-normal text-ink">
+              <h3 className="mt-5 text-h2 font-serif font-bold text-ink">
                 {mainCourse ? mainCourse.title : "קורס דיגיטלי עצמאי בתהליכי השלמה"}
               </h3>
               <p className="mt-3.5 max-w-md text-[16px] leading-relaxed text-ink/80">
@@ -283,7 +263,7 @@ export default async function HomePage() {
       </Section>
 
       {/* ===== הכירו את דניאלה ===== */}
-      <section className="relative overflow-hidden bg-champagne/25 py-16 sm:py-24" aria-labelledby="about-preview-title">
+      <section className="relative overflow-hidden bg-champagne/45 py-10 sm:py-14" aria-labelledby="about-preview-title">
         <LeafIcon
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-6 end-[6%] hidden h-24 w-24 rotate-[8deg] text-sage/20 md:block"
@@ -305,7 +285,7 @@ export default async function HomePage() {
                   הכירו את דניאלה
                 </span>
               </SectionLabel>
-              <h2 id="about-preview-title" className="mt-2.5 text-h2 font-serif font-normal text-ink">
+              <h2 id="about-preview-title" className="mt-2.5 text-h2 font-serif font-bold text-ink">
                 עובדת מהשטח, לא רק מהספר
               </h2>
               <p className="mt-4 text-body-lg text-ink/85">
@@ -324,12 +304,12 @@ export default async function HomePage() {
       </section>
 
       {/* ===== מרכז הידע ===== */}
-      <section className="bg-sage/[0.16] py-20 sm:py-24" aria-labelledby="knowledge-preview-title">
+      <section className="bg-sage/[0.3] py-10 sm:py-14" aria-labelledby="knowledge-preview-title">
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
           <SectionLabel centered>מרכז הידע</SectionLabel>
           <h2
             id="knowledge-preview-title"
-            className="mt-3.5 flex items-center justify-center gap-2.5 text-h2 font-serif font-normal text-ink"
+            className="mt-3.5 flex items-center justify-center gap-2.5 text-h2 font-serif font-bold text-ink"
           >
             <BookIcon width={24} height={24} className="text-terracotta" />
             מאמרים מקצועיים, בלי ז&apos;רגון
@@ -358,7 +338,7 @@ export default async function HomePage() {
                 {articles.slice(0, 3).map((article) => (
                   <Card key={article.slug}>
                     <CmsImage image={article.coverImage} alt={article.title} className="mb-4 aspect-[4/3] rounded-card" />
-                    <h3 className="text-h3 font-serif font-normal text-ink">{article.title}</h3>
+                    <h3 className="text-h3 font-serif font-bold text-ink">{article.title}</h3>
                     <p className="mt-2 text-ink/80">{article.excerpt}</p>
                     <Button href={`/knowledge/${article.slug}`} variant="ghost" className="mt-4 inline-block">
                       לקריאת המאמר ←
@@ -377,49 +357,50 @@ export default async function HomePage() {
       </section>
 
       {/* ===== מה אומרים עליי ===== */}
-      {/* ההמלצות למטה הן תוכן-מציין לצורך הדגמת פריסת הסקשן בלבד — עדיין לא
-          התקבל אישור כתוב מלקוחות לפרסום עדויות אמיתיות (ראו דרישות התוכן).
-          מסומן בבירור כ"לדוגמה" על כל כרטיס, ולא מוזכר בניווט/בפוטר עד שיהיה
-          תוכן אמיתי ומאושר. */}
-      <section className="bg-sage/[0.1] py-16 sm:py-24" aria-labelledby="testimonials-preview-title">
-        <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-          <SectionLabel centered>
-            <span className="inline-flex items-center gap-1.5">
-              <ChatIcon width={16} height={16} />
-              מה אומרים עליי
-            </span>
-          </SectionLabel>
-          <h2 id="testimonials-preview-title" className="mt-3.5 text-h2 font-serif font-normal text-ink">
-            המלצות לקוחות
-          </h2>
-          <p className="mx-auto mt-2.5 max-w-xl text-sm text-ink/60">
-            טרם התקבל אישור כתוב מלקוחות לפרסום — הכרטיסים הבאים הם תוכן-לדוגמה
-            להמחשת העיצוב בלבד, לא עדויות אמיתיות.
-          </p>
-          <div className="mt-10 grid gap-6 text-start sm:grid-cols-3">
-            {sampleTestimonials.map((item, index) => (
-              <Card key={index} className="relative">
-                <span className="absolute end-6 top-5 font-serif text-5xl leading-none text-terracotta/20" aria-hidden="true">
-                  &rdquo;
-                </span>
-                <span className="inline-block rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink/50">
-                  לדוגמה בלבד
-                </span>
-                <p className="mt-4 text-ink/80">{item.quote}</p>
-                <p className="mt-4 text-sm font-bold text-ink">
-                  {item.name}
-                  <span className="font-normal text-ink/60">, {item.location}</span>
-                </p>
-              </Card>
-            ))}
+      {/* ההמלצות אושרו בכתב לפרסום ע"י דניאלה (ראו docs/daniella-content-answers.md
+          סעיף 6) ומוצגות כאן מתוך fallbackTestimonials/Sanity, לא תוכן-לדוגמה. */}
+      {testimonials.length > 0 && (
+        <section className="border-t border-ink/10 py-10 sm:py-14" aria-labelledby="testimonials-preview-title">
+          <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
+            <SectionLabel centered>
+              <span className="inline-flex items-center gap-1.5">
+                <ChatIcon width={16} height={16} />
+                מה אומרים עליי
+              </span>
+            </SectionLabel>
+            <h2 id="testimonials-preview-title" className="mt-3.5 text-h2 font-serif font-bold text-ink">
+              המלצות לקוחות
+            </h2>
+            <div className="mt-10 grid gap-6 text-start sm:grid-cols-3">
+              {testimonials.slice(0, 3).map((testimonial, index) => (
+                <Card key={`${testimonial.displayName}-${index}`} className="relative">
+                  <span className="absolute end-6 top-5 font-serif text-5xl leading-none text-terracotta/20" aria-hidden="true">
+                    &rdquo;
+                  </span>
+                  <CmsImage
+                    image={testimonial.image}
+                    alt={testimonial.displayName}
+                    className="mb-4 h-14 w-14 rounded-full"
+                    placeholderCompact
+                  />
+                  <p className="text-ink/80">{testimonial.quote}</p>
+                  <p className="mt-4 text-sm font-bold text-ink">{testimonial.displayName}</p>
+                </Card>
+              ))}
+            </div>
+            <div className="mt-8">
+              <Button href="/testimonials" variant="ghost">
+                לכל ההמלצות ←
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {faqs.length > 0 && (
         <Section ariaLabelledBy="faq-title">
           <div className="mx-auto max-w-3xl">
-            <h2 id="faq-title" className="text-center text-h2 font-serif font-normal text-ink">
+            <h2 id="faq-title" className="text-center text-h2 font-serif font-bold text-ink">
               שאלות נפוצות
             </h2>
             <div className="mt-9 divide-y divide-ink/10 border-y border-ink/10">
@@ -444,16 +425,16 @@ export default async function HomePage() {
           החלטת המשתמש). טופס הניוזלטר מוצג במצב preview מנוטרל (ראו
           NewsletterSignup/lib/newsletter.ts) — לא פעיל, לא שומר/שולח מידע. */}
       <section
-        className="relative overflow-hidden border-t border-ink/10 bg-champagne/25"
+        className="relative overflow-hidden border-t border-ink/10 bg-champagne/45"
         aria-labelledby="contact-title"
       >
         <LeafIcon
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-8 start-6 hidden h-28 w-28 -rotate-[15deg] text-sage/25 md:block"
         />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-16 md:grid-cols-2 md:gap-16">
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 sm:py-14 md:grid-cols-2 md:gap-16">
           <div>
-            <h2 className="flex items-center gap-2.5 text-h3 font-serif font-normal text-ink">
+            <h2 className="flex items-center gap-2.5 text-h3 font-serif font-bold text-ink">
               <MailIcon width={20} height={20} aria-hidden="true" className="text-terracotta" />
               רוצים לקבל טיפים ועדכונים?
             </h2>
@@ -487,7 +468,7 @@ export default async function HomePage() {
           <div className="md:text-end">
             <h2
               id="contact-title"
-              className="flex items-center gap-2.5 text-h3 font-serif font-normal text-ink md:justify-end"
+              className="flex items-center gap-2.5 text-h3 font-serif font-bold text-ink md:justify-end"
             >
               <HeartGuideIcon width={20} height={20} aria-hidden="true" className="text-terracotta" />
               יש לכם שאלה?

@@ -155,34 +155,73 @@ function AccessibilityPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-function createAssistantAnswer(input: string, fallbackMessage: string): AssistantAnswer {
-  const normalized = input.trim().toLowerCase();
+type AssistantTopic = {
+  keywords: RegExp;
+  answer: Omit<AssistantAnswer, "text"> & { text: string };
+};
 
-  if (/זכאות|מגיע לי|אבחון|רפוא|משפט|עורך דין|קצבה/.test(normalized)) {
-    return {
-      text: "אני לא יכולה לקבוע זכאות או לתת ייעוץ רפואי או משפטי. אפשר לקרוא מידע כללי במרכז הידע, ובמקרה אישי לפנות ישירות לדניאלה.",
-      href: "/contact",
-      linkLabel: "ליצירת קשר",
-    };
-  }
-  if (/קורס|ללמוד|דיגיטל/.test(normalized)) {
-    return { text: "מידע על הקורסים הדיגיטליים נמצא בעמוד הקורסים.", href: "/courses", linkLabel: "לעמוד הקורסים" };
-  }
-  if (/מאמר|ידע|מידע|מדריך/.test(normalized)) {
-    return { text: "מרכז הידע מרכז מאמרים מקצועיים ומקורות לקריאה נוספת.", href: "/knowledge", linkLabel: "למרכז הידע" };
-  }
-  if (/זום|פגישה|ייעוץ|שירות|ליווי/.test(normalized)) {
-    return {
+// נבדקים ראשונים בכל מקרה: שאלות רגישות (זכאות/ייעוץ רפואי-משפטי) לא יתערבבו
+// עם נושאי ניווט רגילים גם אם הן מכילות גם מילת ניווט (למשל "קורס שמתאים למצב שלי").
+const SENSITIVE_TOPIC: AssistantTopic = {
+  keywords: /זכאות|מגיע לי|אבחון|רפוא|משפט|עורך דין|קצבה/,
+  answer: {
+    text: "אני לא יכולה לקבוע זכאות או לתת ייעוץ רפואי או משפטי. אפשר לקרוא מידע כללי במרכז הידע, ובמקרה אישי לפנות ישירות לדניאלה.",
+    href: "/contact",
+    linkLabel: "ליצירת קשר",
+  },
+};
+
+const NAVIGATION_TOPICS: AssistantTopic[] = [
+  {
+    keywords: /קורס|ללמוד|דיגיטל|מחיר|עלות|תשלום/,
+    answer: { text: "מידע על הקורסים הדיגיטליים, כולל תכנים ומחירים, נמצא בעמוד הקורסים.", href: "/courses", linkLabel: "לעמוד הקורסים" },
+  },
+  {
+    keywords: /מאמר|ידע|מידע|מדריך/,
+    answer: { text: "מרכז הידע מרכז מאמרים מקצועיים ומקורות לקריאה נוספת.", href: "/knowledge", linkLabel: "למרכז הידע" },
+  },
+  {
+    keywords: /המלצ|ביקור|לקוחות|חוות דעת/,
+    answer: { text: "אפשר לקרוא המלצות של תלמידות ותלמידים על הקורסים והליווי.", href: "/testimonials", linkLabel: "לעמוד ההמלצות" },
+  },
+  {
+    keywords: /זום|פגישה|ייעוץ|שירות|ליווי|מסלול/,
+    answer: {
       text: "באתר מוצגים מסלולי ליווי דיגיטלי, פגישת זום ופגישה פרונטלית. לפרטים שמתאימים למקרה האישי כדאי לפנות לדניאלה.",
       href: "/contact",
       linkLabel: "לפרטי יצירת קשר",
-    };
+    },
+  },
+  {
+    keywords: /דניאלה|מי את|אודות|ניסיון|הכשרה|תעודה|רקע מקצועי/,
+    answer: { text: "בעמוד האודות אפשר לקרוא על דניאלה ועל דרך העבודה שלה.", href: "/about", linkLabel: "לעמוד האודות" },
+  },
+  {
+    keywords: /נגיש|התאמ.{0,3}תצוגה|הגדיל.{0,2}טקסט|ניגודיות/,
+    answer: { text: "אפשר להתאים את גודל הטקסט, הניגודיות ועוד בעזרת כפתור הנגישות בתחתית המסך.", href: "/accessibility-statement", linkLabel: "להצהרת הנגישות" },
+  },
+  {
+    keywords: /קשר|טלפון|מייל|וואטסאפ|לתאם/,
+    answer: { text: "כל דרכי הפנייה מרוכזות בעמוד יצירת הקשר.", href: "/contact", linkLabel: "ליצירת קשר" },
+  },
+  {
+    keywords: /עמוד הבית|דף הבית|האתר הזה|מה האתר/,
+    answer: { text: "זה עמוד הבית של האתר, ומכאן אפשר להגיע לכל שאר הדפים.", href: "/", linkLabel: "לעמוד הבית" },
+  },
+];
+
+function createAssistantAnswer(input: string, fallbackMessage: string): AssistantAnswer {
+  const normalized = input.trim().toLowerCase();
+  if (!normalized) return { text: fallbackMessage, href: "/contact", linkLabel: "ליצירת קשר" };
+
+  if (SENSITIVE_TOPIC.keywords.test(normalized)) {
+    return SENSITIVE_TOPIC.answer;
   }
-  if (/דניאלה|מי את|אודות|ניסיון/.test(normalized)) {
-    return { text: "בעמוד האודות אפשר לקרוא על דניאלה ועל דרך העבודה שלה.", href: "/about", linkLabel: "לעמוד האודות" };
-  }
-  if (/קשר|טלפון|מייל|וואטסאפ|לתאם/.test(normalized)) {
-    return { text: "כל דרכי הפנייה מרוכזות בעמוד יצירת הקשר.", href: "/contact", linkLabel: "ליצירת קשר" };
+
+  for (const topic of NAVIGATION_TOPICS) {
+    if (topic.keywords.test(normalized)) {
+      return topic.answer;
+    }
   }
 
   return { text: fallbackMessage, href: "/contact", linkLabel: "ליצירת קשר" };

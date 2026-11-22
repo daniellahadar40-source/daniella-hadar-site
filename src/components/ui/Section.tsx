@@ -18,7 +18,7 @@ type Props = {
 
 export default function Section({ children, className, tone = "cream", ariaLabelledBy }: Props) {
   return (
-    <section className={`py-16 sm:py-24 ${toneClasses[tone]}`} aria-labelledby={ariaLabelledBy}>
+    <section className={`py-10 sm:py-14 ${toneClasses[tone]}`} aria-labelledby={ariaLabelledBy}>
       <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${className ?? ""}`}>{children}</div>
     </section>
   );
