@@ -5,7 +5,6 @@ import {
   articleSlugsQuery,
   articlesQuery,
   courseBySlugQuery,
-  courseSlugsQuery,
   coursesQuery,
   faqsQuery,
   servicesQuery,
@@ -39,10 +38,22 @@ async function fetchSanity<T>(query: string, params: Record<string, unknown> = {
   }
 }
 
+// משלב בין קורסים אמיתיים ב-Sanity לבין קורסים שעדיין לא נוצרו שם (למשל
+// "בקרוב" ללא תאריך השקה) - קורס אמיתי עם slug תואם מחליף את גרסת ה-draft
+// המקומית; קורסים שעוד לא הוקמו ב-Sanity ממשיכים להופיע מה-draft המקומי,
+// כדי שהקטלוג לא "יתרוקן" כשרק חלק מהקורסים אושרו ופורסמו רשמית.
+function mergeCourses(realCourses: Course[]): Course[] {
+  const bySlug = new Map(realCourses.map((course) => [course.slug, course]));
+  const merged = fallbackCourses.map((course) => bySlug.get(course.slug) ?? course);
+  const fallbackSlugs = new Set(fallbackCourses.map((course) => course.slug));
+  const extras = realCourses.filter((course) => !fallbackSlugs.has(course.slug));
+  return [...merged, ...extras];
+}
+
 export async function getCourses(): Promise<Course[]> {
   if (!isSanityConfigured) return fallbackCourses;
   const result = await fetchSanity<Course[]>(coursesQuery);
-  return result && result.length > 0 ? result : fallbackCourses;
+  return mergeCourses(result ?? []);
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
@@ -54,9 +65,8 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
 }
 
 export async function getCourseSlugs(): Promise<string[]> {
-  if (!isSanityConfigured) return fallbackCourses.map((course) => course.slug);
-  const result = await fetchSanity<string[]>(courseSlugsQuery);
-  return result && result.length > 0 ? result : fallbackCourses.map((course) => course.slug);
+  const courses = await getCourses();
+  return courses.map((course) => course.slug);
 }
 
 export async function getArticles(): Promise<Article[]> {
