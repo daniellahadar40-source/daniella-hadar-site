@@ -78,6 +78,7 @@ export const fallbackCourses: Course[] = [
     price: 47,
     currency: "ILS",
     status: "published",
+    purchaseUrl: "https://my.schooler.biz/s/102934/madrichnachut",
     lessons: [],
     fullDescription: [
       paragraph(
