@@ -84,7 +84,7 @@ export default async function RootLayout({
         <Header />
         <main id="main">{children}</main>
         <Footer />
-        <SiteTools assistantSettings={assistantSettings} />
+        <SiteTools assistantSettings={assistantSettings} phone={siteSettings.phone} />
       </body>
     </html>
   );

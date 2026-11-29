@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { AssistantSettings } from "@/lib/types";
 import { AccessibilityIcon, ChatIcon, CloseIcon } from "@/components/ui/icons";
+import { toWhatsAppNumber } from "@/lib/phone";
 
 type TextSize = "default" | "large" | "larger";
 
@@ -11,6 +12,9 @@ type AssistantAnswer = {
   text: string;
   href?: string;
   linkLabel?: string;
+  // true כאשר הקישור יוצא מהאתר (לדוגמה וואטסאפ) וצריך להיפתח בטאב חדש,
+  // במקום ניווט פנימי רגיל דרך next/link.
+  external?: boolean;
 };
 
 const STORAGE_KEY = "daniella-accessibility-preferences";
@@ -160,37 +164,140 @@ type AssistantTopic = {
   answer: Omit<AssistantAnswer, "text"> & { text: string };
 };
 
-// נבדקים ראשונים בכל מקרה: שאלות רגישות (זכאות/ייעוץ רפואי-משפטי) לא יתערבבו
-// עם נושאי ניווט רגילים גם אם הן מכילות גם מילת ניווט (למשל "קורס שמתאים למצב שלי").
-const SENSITIVE_TOPIC: AssistantTopic = {
-  keywords: /זכאות|מגיע לי|אבחון|רפוא|משפט|עורך דין|קצבה/,
-  answer: {
-    text: "אני לא יכולה לקבוע זכאות או לתת ייעוץ רפואי או משפטי. אפשר לקרוא מידע כללי במרכז הידע, ובמקרה אישי לפנות ישירות לדניאלה.",
-    href: "/contact",
-    linkLabel: "ליצירת קשר",
+// שני המוצרים הדיגיטליים היחידים שיש להם היום מחיר וקישור רכישה אמיתיים
+// (ראו content.ts / fallbackCourses). "בירוקרטי" ו"מדריך/10 השלבים" הם מחרוזות
+// ייחודיות דיין לזהות איזה מוצר נשאל עליו, בלי להסתמך על המילה "קצבה" בלבד
+// (שמופיעה גם בשאלות זכאות רגישות ולא אמורה, לבדה, להפעיל הפניה לדניאלה).
+const COURSES = [
+  {
+    pattern: /בירוקרטי/,
+    name: "קצבה בלי בירוקרטיות",
+    href: "/courses/ksavah-bli-byurokratya",
+    price: 147,
+    summary:
+      'קורס וידאו קצר (כשעה) שמסביר איך בודקים זכאות לקצבת נכות ומגישים תביעה לבד, כולל הכנה לוועדה הרפואית.',
   },
-};
+  {
+    pattern: /מדריך|10 ה?שלבים|עשר(ה)? ה?שלבים/,
+    name: "מדריך 10 השלבים לקבלת נכות רפואית",
+    href: "/courses/madrich-10-shlabim-nechut-refuit",
+    price: 47,
+    summary:
+      "מדריך כתוב בעשרה סעיפים שעובר על כל שלבי התהליך של נכות רפואית, ומגיע למייל מיד אחרי הרכישה.",
+  },
+] as const;
+
+function findCourse(input: string) {
+  return COURSES.find((course) => course.pattern.test(input));
+}
+
+// \s+ (לא רק רווח בודד) בין המילים כדי שהביטוי יתפוס גם "מה   המחיר" וכד'.
+const PRICE_INTENT = /כמה\s+(זה\s+|זאת\s+)?עולה?|מה\s+ה?מחיר|מה\s+ה?עלות|^עלות\b|מחיר\s+ה?קורס/;
+
+// נבדקות ראשונות תמיד (לפני כל כלל הפניה): תשובות קבועות על הקורסים עצמם
+// (מחיר/תוכן/גישה) ועל קביעת פגישה — כדי ששאלת מחיר שמכילה גם מילה "רגישה"
+// (למשל "קצבה") עדיין תקבל תשובה עניינית ולא סירוב.
+function createAssistantAnswer(input: string, fallbackMessage: string): AssistantAnswer {
+  const normalized = input.trim();
+  if (!normalized) return { text: fallbackMessage, href: "/contact", linkLabel: "ליצירת קשר" };
+
+  const course = findCourse(normalized);
+
+  // 1. מחיר קורס/מדריך.
+  if (PRICE_INTENT.test(normalized)) {
+    if (course) {
+      return {
+        text: `"${course.name}" עולה ${course.price} ₪.`,
+        href: course.href,
+        linkLabel: "לעמוד הקורס",
+      };
+    }
+    return {
+      text: `"קצבה בלי בירוקרטיות" עולה 147 ₪, ו"מדריך 10 השלבים לקבלת נכות רפואית" עולה 47 ₪.`,
+      href: "/courses",
+      linkLabel: "לעמוד הקורסים",
+    };
+  }
+
+  // 2. מה יש בקורס / תוכן.
+  if (/מה יש בקורס|מה כלול בקורס|תוכן הקורס|מה לומדים בקורס/.test(normalized)) {
+    if (course) {
+      return { text: course.summary, href: course.href, linkLabel: "לעמוד הקורס" };
+    }
+    return {
+      text: `יש שני מוצרים דיגיטליים: קורס הווידאו "קצבה בלי בירוקרטיות" (147 ₪), ו"מדריך 10 השלבים לקבלת נכות רפואית" (47 ₪). התיאור המלא של כל אחד נמצא בעמוד שלו.`,
+      href: "/courses",
+      linkLabel: "לעמוד הקורסים",
+    };
+  }
+
+  // 3. גישה לקורס אחרי רכישה.
+  // הטקסט מבוסס על תהליך הרכישה האמיתי דרך Schooler שהוגדר ב-2026-11-29
+  // (ראו זיכרון daniella_hadar_course_purchase_link) — לאמת מול דניאלה שוב אם
+  // תהליך הרכישה או ספק הקורסים משתנים בעתיד.
+  if (/גישה לקורס|נכנסים לקורס|איך מקבלים את הקורס|אחרי הרכישה/.test(normalized)) {
+    return {
+      text: "אחרי השלמת הרכישה מגיע מייל עם פרטי כניסה למערכת הלימוד (Schooler).",
+      href: "/courses",
+      linkLabel: "לעמוד הקורסים",
+    };
+  }
+
+  // 4. קביעת פגישה/ליווי — הסבר קצר והפניה ישירה לוואטסאפ של דניאלה.
+  if (/פגישה|ליווי|זום|להיפגש|לקבוע תור/.test(normalized)) {
+    return {
+      text: "יש פגישת זום אישית ופגישה פרונטלית, בהתאמה למצב האישי. הכי מהיר לתאם זמן בוואטסאפ.",
+      href: "whatsapp",
+      linkLabel: "שליחת וואטסאפ לדניאלה",
+      external: true,
+    };
+  }
+
+  // 5. הפניה לדניאלה בלי תשובה עניינית: מקרה אישי/זכאות/מצב רפואי, הבטחת
+  // תוצאה, וביטולים/החזרים. "קצבה" לבדה לא מפעילה את הכלל הזה.
+  if (/החזר כ?ספ|ביטול עסקה|לבטל (את ה)?רכישה|לבטל מנוי/.test(normalized)) {
+    return {
+      text: "ביטולים והחזרים כספיים מטופלים אישית מול דניאלה.",
+      href: "/contact",
+      linkLabel: "ליצירת קשר",
+    };
+  }
+  if (/מובטח|מבטיח|הבטח|100%|בטוח לקבל/.test(normalized)) {
+    return {
+      text: "אני לא יכול להבטיח תוצאה או אישור קצבה. לשאלה אישית אפשר לפנות לדניאלה.",
+      href: "/contact",
+      linkLabel: "ליצירת קשר",
+    };
+  }
+  if (/זכאי|זכאות|מגיע לי|אבחון|רפוא|משפט|עורך דין/.test(normalized)) {
+    return {
+      text: "אני לא יכול לקבוע זכאות או לתת ייעוץ רפואי או משפטי. אפשר לקרוא מידע כללי במרכז הידע, ובמקרה אישי לפנות ישירות לדניאלה.",
+      href: "/contact",
+      linkLabel: "ליצירת קשר",
+    };
+  }
+
+  for (const topic of NAVIGATION_TOPICS) {
+    if (topic.keywords.test(normalized)) {
+      return topic.answer;
+    }
+  }
+
+  return { text: fallbackMessage, href: "/contact", linkLabel: "ליצירת קשר" };
+}
 
 const NAVIGATION_TOPICS: AssistantTopic[] = [
   {
-    keywords: /קורס|ללמוד|דיגיטל|מחיר|עלות|תשלום/,
+    keywords: /קורס|ללמוד|דיגיטל/,
     answer: { text: "מידע על הקורסים הדיגיטליים, כולל תכנים ומחירים, נמצא בעמוד הקורסים.", href: "/courses", linkLabel: "לעמוד הקורסים" },
   },
   {
-    keywords: /מאמר|ידע|מידע|מדריך/,
+    keywords: /מאמר|ידע|מידע/,
     answer: { text: "מרכז הידע מרכז מאמרים מקצועיים ומקורות לקריאה נוספת.", href: "/knowledge", linkLabel: "למרכז הידע" },
   },
   {
     keywords: /המלצ|ביקור|לקוחות|חוות דעת/,
     answer: { text: "אפשר לקרוא המלצות של תלמידות ותלמידים על הקורסים והליווי.", href: "/testimonials", linkLabel: "לעמוד ההמלצות" },
-  },
-  {
-    keywords: /זום|פגישה|ייעוץ|שירות|ליווי|מסלול/,
-    answer: {
-      text: "באתר מוצגים מסלולי ליווי דיגיטלי, פגישת זום ופגישה פרונטלית. לפרטים שמתאימים למקרה האישי כדאי לפנות לדניאלה.",
-      href: "/contact",
-      linkLabel: "לפרטי יצירת קשר",
-    },
   },
   {
     keywords: /דניאלה|מי את|אודות|ניסיון|הכשרה|תעודה|רקע מקצועי/,
@@ -210,24 +317,15 @@ const NAVIGATION_TOPICS: AssistantTopic[] = [
   },
 ];
 
-function createAssistantAnswer(input: string, fallbackMessage: string): AssistantAnswer {
-  const normalized = input.trim().toLowerCase();
-  if (!normalized) return { text: fallbackMessage, href: "/contact", linkLabel: "ליצירת קשר" };
-
-  if (SENSITIVE_TOPIC.keywords.test(normalized)) {
-    return SENSITIVE_TOPIC.answer;
-  }
-
-  for (const topic of NAVIGATION_TOPICS) {
-    if (topic.keywords.test(normalized)) {
-      return topic.answer;
-    }
-  }
-
-  return { text: fallbackMessage, href: "/contact", linkLabel: "ליצירת קשר" };
-}
-
-function NavigationAssistant({ settings, onClose }: { settings: AssistantSettings; onClose: () => void }) {
+function NavigationAssistant({
+  settings,
+  phone,
+  onClose,
+}: {
+  settings: AssistantSettings;
+  phone?: string;
+  onClose: () => void;
+}) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -240,7 +338,16 @@ function NavigationAssistant({ settings, onClose }: { settings: AssistantSetting
     const cleanValue = value.trim();
     if (!cleanValue) return;
     setQuestion(cleanValue);
-    setAnswer(createAssistantAnswer(cleanValue, settings.fallbackMessage));
+    const result = createAssistantAnswer(cleanValue, settings.fallbackMessage);
+    // "whatsapp" הוא ערך-תפס לקישור וואטסאפ; מומר כאן לכתובת אמיתית לפי
+    // מספר הטלפון שהגיע מהגדרות האתר (אותו מספר ששימוש בו ב-ContactActions).
+    if (result.href === "whatsapp" && phone) {
+      setAnswer({ ...result, href: `https://wa.me/${toWhatsAppNumber(phone)}` });
+    } else if (result.href === "whatsapp") {
+      setAnswer({ ...result, href: "/contact", linkLabel: "ליצירת קשר" });
+    } else {
+      setAnswer(result);
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -305,9 +412,21 @@ function NavigationAssistant({ settings, onClose }: { settings: AssistantSetting
           <div className="rounded-xl border border-sage/70 bg-sage/15 p-3.5 text-sm leading-relaxed text-ink">
             <p>{answer.text}</p>
             {answer.href && answer.linkLabel && (
-              <Link href={answer.href} className="mt-2 inline-block font-bold text-smoked-blue underline underline-offset-4" onClick={onClose}>
-                {answer.linkLabel}
-              </Link>
+              answer.external ? (
+                <a
+                  href={answer.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block font-bold text-smoked-blue underline underline-offset-4"
+                  onClick={onClose}
+                >
+                  {answer.linkLabel}
+                </a>
+              ) : (
+                <Link href={answer.href} className="mt-2 inline-block font-bold text-smoked-blue underline underline-offset-4" onClick={onClose}>
+                  {answer.linkLabel}
+                </Link>
+              )
             )}
           </div>
         )}
@@ -316,7 +435,13 @@ function NavigationAssistant({ settings, onClose }: { settings: AssistantSetting
   );
 }
 
-export default function SiteTools({ assistantSettings }: { assistantSettings: AssistantSettings }) {
+export default function SiteTools({
+  assistantSettings,
+  phone,
+}: {
+  assistantSettings: AssistantSettings;
+  phone?: string;
+}) {
   const [activePanel, setActivePanel] = useState<"accessibility" | "assistant" | null>(null);
   const accessibilityButtonRef = useRef<HTMLButtonElement>(null);
   const assistantButtonRef = useRef<HTMLButtonElement>(null);
@@ -342,7 +467,7 @@ export default function SiteTools({ assistantSettings }: { assistantSettings: As
     <aside className="site-tools" data-open={activePanel ?? "none"} aria-label="כלי עזר באתר">
       {activePanel === "accessibility" && <AccessibilityPanel onClose={closePanel} />}
       {activePanel === "assistant" && assistantSettings.enabled && (
-        <NavigationAssistant settings={assistantSettings} onClose={closePanel} />
+        <NavigationAssistant settings={assistantSettings} phone={phone} onClose={closePanel} />
       )}
 
       <div className="site-tools__actions" role="group" aria-label="פתיחת כלי עזר">

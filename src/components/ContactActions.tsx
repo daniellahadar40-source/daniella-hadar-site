@@ -1,5 +1,6 @@
 import Button from "@/components/ui/Button";
 import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { toWhatsAppNumber } from "@/lib/phone";
 
 type ContactActionsProps = {
   phone?: string;
@@ -8,13 +9,6 @@ type ContactActionsProps = {
   centered?: boolean;
   className?: string;
 };
-
-// הופכת מספר טלפון ישראלי (050-1234567) לפורמט בינלאומי הנדרש ע"י wa.me
-// (9725XXXXXXXX), לפי בקשת דניאלה שהפנייה הראשונה תתבצע בוואטסאפ.
-function toWhatsAppNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  return digits.startsWith("0") ? `972${digits.slice(1)}` : digits;
-}
 
 export default function ContactActions({
   phone,
