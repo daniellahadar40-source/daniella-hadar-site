@@ -24,7 +24,7 @@ export default async function TestimonialsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="מה אומרים" title="מה אומרים" />
+      <PageHeader eyebrow="מה אומרים עליי" title="המלצות לקוחות" />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       {testimonials.length === 0 ? (
         <div className="mt-2">

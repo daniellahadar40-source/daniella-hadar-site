@@ -77,11 +77,57 @@ export function CompassIcon(props: IconProps) {
   );
 }
 
+// ענף עם שלושה עלים (סגנון "sprig"), מועתק בקואורדינטות מדודות ישירות
+// מתוך תמונת התכנון המקורי (זום-פיקסלים על הלוגו) — לא אומדן חופשי.
+// כל עלה בנוי מנקודת בסיס (על הגבעול) אל קצה אמיתי, בכיוון שנמדד בפועל
+// (שני העלים התחתונים פונים כלפי מעלה-החוצה, לא כלפי מטה כמו בגרסה
+// קודמת שגויה). הגבעול בצבע currentColor כדי שיחוו�ר יחד עם שאר האייקון
+// כשמשתמשים בו כקישוט רקע שקוף (לא צבע ink קבוע).
+export function LeafIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 28 30" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M9.2 29.7C9.6 26 9.9 23.5 10.08 22.3C11.4 20 12.6 19.3 13.44 18.5C14.2 16.3 14.8 14.6 15.1 13.1"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        opacity="0.65"
+      />
+      <g opacity="0.55">
+        <path
+          d="M10.08 22.3C4.7 20.86 3.36 14.74 3.36 10.9C6.72 12.76 11.42 16.9 10.08 22.3Z"
+          fill="currentColor"
+        />
+        <path d="M10.08 22.3 4.3 12.2" stroke="currentColor" strokeWidth="0.55" opacity="0.5" />
+      </g>
+      <path
+        d="M13.44 18.5C15.71 13.1 22.3 12.56 26.3 13.1C23.88 16.34 18.89 20.66 13.44 18.5Z"
+        fill="currentColor"
+      />
+      <path d="M13.44 18.5 24.9 13.6" stroke="currentColor" strokeWidth="0.55" opacity="0.4" />
+      <path
+        d="M15.1 13.1C11.74 8.84 14.26 3.27 16.5 0.27C18.04 3.69 19.3 9.66 15.1 13.1Z"
+        fill="currentColor"
+      />
+      <path d="M15.1 13.1 16.3 1.3" stroke="currentColor" strokeWidth="0.55" opacity="0.4" />
+    </svg>
+  );
+}
+
 export function MailIcon(props: IconProps) {
   return (
     <svg {...base} {...props} aria-hidden="true">
       <rect x="3" y="5.5" width="18" height="13" rx="1.6" />
       <path d="M4 7l8 6 8-6" />
+    </svg>
+  );
+}
+
+export function WhatsAppIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props} aria-hidden="true">
+      <path d="M4 20l1.3-4.2A8 8 0 1 1 8.5 19L4 20Z" />
+      <path d="M9 10.3c0 2.8 2.4 5.2 5.2 5.2.5 0 1-.4 1-.9v-.6c0-.4-.3-.7-.6-.8l-1.5-.4c-.3-.1-.6 0-.8.2l-.3.4a6 6 0 0 1-2.4-2.4l.4-.3c.2-.2.3-.5.2-.8l-.4-1.5c-.1-.3-.4-.6-.8-.6h-.6c-.5 0-.9.5-.9 1Z" />
     </svg>
   );
 }
@@ -115,6 +161,32 @@ export function AccessibilityIcon(props: IconProps) {
     <svg {...base} {...props} aria-hidden="true">
       <circle cx="12" cy="4.5" r="2" />
       <path d="M5 8.5h14M12 7v13M8 20l4-6 4 6" />
+    </svg>
+  );
+}
+
+export function GraduationCapIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props} aria-hidden="true">
+      <path d="M2.5 9.2 12 5l9.5 4.2L12 13.4 2.5 9.2Z" />
+      <path d="M6.5 11.1v4.2c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-4.2" />
+      <path d="M20 10v5.3" />
+    </svg>
+  );
+}
+
+export function StarIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props} aria-hidden="true">
+      <path d="M12 3.5 14.5 9l6 .8-4.4 4.1 1.1 6-5.2-3-5.2 3 1.1-6-4.4-4.1 6-.8Z" />
+    </svg>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props} aria-hidden="true">
+      <path d="M4 12.5 9 17 20 6.5" />
     </svg>
   );
 }

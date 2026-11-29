@@ -42,7 +42,7 @@ async function fetchSanity<T>(query: string, params: Record<string, unknown> = {
 export async function getCourses(): Promise<Course[]> {
   if (!isSanityConfigured) return fallbackCourses;
   const result = await fetchSanity<Course[]>(coursesQuery);
-  return result ?? fallbackCourses;
+  return result && result.length > 0 ? result : fallbackCourses;
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
@@ -56,13 +56,13 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
 export async function getCourseSlugs(): Promise<string[]> {
   if (!isSanityConfigured) return fallbackCourses.map((course) => course.slug);
   const result = await fetchSanity<string[]>(courseSlugsQuery);
-  return result ?? fallbackCourses.map((course) => course.slug);
+  return result && result.length > 0 ? result : fallbackCourses.map((course) => course.slug);
 }
 
 export async function getArticles(): Promise<Article[]> {
   if (!isSanityConfigured) return fallbackArticles;
   const result = await fetchSanity<Article[]>(articlesQuery);
-  return result ?? fallbackArticles;
+  return result && result.length > 0 ? result : fallbackArticles;
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
@@ -76,14 +76,14 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 export async function getArticleSlugs(): Promise<string[]> {
   if (!isSanityConfigured) return fallbackArticles.map((article) => article.slug);
   const result = await fetchSanity<string[]>(articleSlugsQuery);
-  return result ?? fallbackArticles.map((article) => article.slug);
+  return result && result.length > 0 ? result : fallbackArticles.map((article) => article.slug);
 }
 
 // מחזיר רק המלצות שאושרו לפרסום במפורש (ראו שאילתת testimonialsQuery).
 export async function getTestimonials(): Promise<Testimonial[]> {
   if (!isSanityConfigured) return fallbackTestimonials;
   const result = await fetchSanity<Testimonial[]>(testimonialsQuery);
-  return result ?? fallbackTestimonials;
+  return result && result.length > 0 ? result : fallbackTestimonials;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -101,7 +101,7 @@ export async function getServices(): Promise<Service[]> {
 export async function getFaqs(): Promise<Faq[]> {
   if (!isSanityConfigured) return fallbackFaqs;
   const result = await fetchSanity<Faq[]>(faqsQuery);
-  return result ?? fallbackFaqs;
+  return result && result.length > 0 ? result : fallbackFaqs;
 }
 
 export async function getAssistantSettings(): Promise<AssistantSettings> {

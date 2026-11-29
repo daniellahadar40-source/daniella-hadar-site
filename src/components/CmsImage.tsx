@@ -8,6 +8,7 @@ type Props = {
   image?: string | SanityImageSource;
   alt: string;
   className?: string;
+  imgClassName?: string;
   sizes?: string;
   priority?: boolean;
   placeholderLabel?: string;
@@ -24,6 +25,7 @@ export default function CmsImage({
   image,
   alt,
   className,
+  imgClassName,
   sizes,
   priority,
   placeholderLabel,
@@ -46,7 +48,7 @@ export default function CmsImage({
         alt={alt}
         fill
         sizes={sizes ?? "100vw"}
-        className="object-cover"
+        className={`object-cover ${imgClassName ?? ""}`}
         priority={priority}
       />
     </div>

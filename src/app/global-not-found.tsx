@@ -21,7 +21,7 @@ export const metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function RootNotFound() {
+export default function GlobalNotFound() {
   return (
     <html lang="he" dir="rtl" className={`${assistant.variable} ${suezOne.variable}`}>
       <body className="font-assistant">

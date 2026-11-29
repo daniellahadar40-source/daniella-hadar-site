@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "inverse";
+type Variant = "primary" | "secondary" | "ghost" | "inverse" | "sage" | "terracotta-outline";
 
 const variantClasses: Record<Variant, string> = {
   primary: "rounded-full bg-smoked-blue px-7 py-3 font-semibold text-cream transition hover:opacity-90",
@@ -9,6 +9,9 @@ const variantClasses: Record<Variant, string> = {
     "rounded-full border border-ink/30 bg-transparent px-7 py-3 font-semibold text-ink transition hover:bg-ink/5",
   ghost: "font-semibold text-smoked-blue transition hover:underline",
   inverse: "rounded-full bg-cream px-7 py-3 font-semibold text-ink transition hover:opacity-90",
+  sage: "rounded-full bg-sage px-7 py-3 font-semibold text-ink transition hover:opacity-90",
+  "terracotta-outline":
+    "rounded-full border border-terracotta/50 bg-terracotta/10 px-7 py-3 font-semibold text-terracotta transition hover:bg-terracotta/15",
 };
 
 type CommonProps = {

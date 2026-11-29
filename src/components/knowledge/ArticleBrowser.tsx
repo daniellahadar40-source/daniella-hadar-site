@@ -78,7 +78,7 @@ export default function ArticleBrowser({ articles }: { articles: Article[] }) {
           לא נמצאו מאמרים התואמים את החיפוש או הסינון שנבחרו.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredArticles.map((article) => (
             <Card key={article.slug}>
               <CmsImage image={article.coverImage} alt={article.title} className="mb-4 aspect-[4/3] rounded-card" />
