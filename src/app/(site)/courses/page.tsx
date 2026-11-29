@@ -52,22 +52,22 @@ export default async function CoursesPage() {
       ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
-            <Card key={course.slug}>
+            <Card key={course.slug} className="flex h-full flex-col">
               <CmsImage image={course.coverImage} alt={course.title} className="mb-4 aspect-[4/3] rounded-card" />
               <h2 className="text-h3 font-serif font-normal text-ink">{course.title}</h2>
               <p className="mt-2 text-ink/80">{course.shortDescription}</p>
-              {course.status === "coming-soon" ? (
-                <p className="mt-4 inline-block rounded-card bg-champagne/50 px-3 py-1 text-sm font-semibold text-ink">
-                  בקרוב
-                </p>
-              ) : course.price ? (
-                <p className="mt-4 font-semibold text-smoked-blue" dir="ltr">
-                  {course.price} ₪
-                </p>
-              ) : null}
-              <Button href={`/courses/${course.slug}`} className="mt-4 inline-block">
-                לפרטי הקורס
-              </Button>
+              <div className="mt-auto flex flex-col items-start gap-3 pt-4">
+                {course.status === "coming-soon" ? (
+                  <p className="inline-block rounded-card bg-champagne/50 px-3 py-1 text-sm font-semibold text-ink">
+                    בקרוב
+                  </p>
+                ) : course.price ? (
+                  <p className="font-semibold text-smoked-blue" dir="ltr">
+                    {course.price} ₪
+                  </p>
+                ) : null}
+                <Button href={`/courses/${course.slug}`}>לפרטי הקורס</Button>
+              </div>
             </Card>
           ))}
         </div>
