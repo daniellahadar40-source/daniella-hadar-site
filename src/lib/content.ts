@@ -57,6 +57,7 @@ export const fallbackSiteSettings: SiteSettings = {
   socialLinks: [
     { platform: "facebook", url: "https://facebook.com/daniella.saffer1" },
     { platform: "instagram", url: "https://instagram.com/daniellahadar" },
+    { platform: "tiktok", url: "https://www.tiktok.com/@daniellashadar" },
   ],
 };
 

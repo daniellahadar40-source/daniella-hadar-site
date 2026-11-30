@@ -75,6 +75,7 @@ export const siteSettings = defineType({
                 list: [
                   { title: "Instagram", value: "instagram" },
                   { title: "Facebook", value: "facebook" },
+                  { title: "TikTok", value: "tiktok" },
                   { title: "WhatsApp", value: "whatsapp" },
                   { title: "אחר", value: "other" },
                 ],
