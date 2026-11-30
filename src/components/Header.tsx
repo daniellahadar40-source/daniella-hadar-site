@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
+import SocialLinks from "@/components/SocialLinks";
 import { MenuIcon, CloseIcon, LeafIcon } from "@/components/ui/icons";
+import type { SocialLink } from "@/lib/types";
 
 const navLinks = [
   { href: "/", label: "בית" },
@@ -14,7 +16,7 @@ const navLinks = [
   { href: "/contact", label: "יצירת קשר" },
 ];
 
-export default function Header() {
+export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -72,10 +74,11 @@ export default function Header() {
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
           <Button href="/contact" className="hidden shrink-0 px-5 py-2 text-sm sm:inline-flex">
             ליצירת קשר
           </Button>
+          <SocialLinks links={socialLinks} size={24} className="hidden sm:flex" />
           <button
             ref={menuButtonRef}
             type="button"

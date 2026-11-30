@@ -81,7 +81,7 @@ export default async function RootLayout({
       <body className="font-assistant">
         <JsonLd data={structuredData} />
         <SkipLink />
-        <Header />
+        <Header socialLinks={siteSettings.socialLinks} />
         <main id="main">{children}</main>
         <Footer />
         <SiteTools assistantSettings={assistantSettings} phone={siteSettings.phone} />

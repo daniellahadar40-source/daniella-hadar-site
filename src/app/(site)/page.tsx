@@ -6,7 +6,6 @@ import CmsImage from "@/components/CmsImage";
 import LocalPhoto from "@/components/ui/LocalPhoto";
 import Button from "@/components/ui/Button";
 import ContactActions from "@/components/ContactActions";
-import SocialLinks from "@/components/SocialLinks";
 import Section from "@/components/ui/Section";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Card from "@/components/ui/Card";
@@ -151,7 +150,6 @@ export default async function HomePage() {
                     לצפייה בקורסים
                   </Button>
                 </div>
-                <SocialLinks links={siteSettings.socialLinks} size={30} className="mt-6" />
                 <p className="relative z-10 mt-6 hidden text-sm font-bold text-smoked-blue md:block">
                   דניאלה הדר · עובדת סוציאלית קלינית, מיצוי זכויות רפואיות
                 </p>
