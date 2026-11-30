@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = "https://www.daniella-hadar.co.il";
+const baseUrl = "https://www.daniellashadar.co.il";
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "דניאלה הדר";
 export const SITE_URL = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.daniella-hadar.co.il"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.daniellashadar.co.il"
 );
 export const DEFAULT_DESCRIPTION =
   "ליווי מקצועי של עובדת סוציאלית קלינית למיצוי זכויות רפואיות מול ביטוח לאומי — פגישות, ליווי אישי וקורסים דיגיטליים מעשיים.";
