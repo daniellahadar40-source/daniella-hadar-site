@@ -105,7 +105,7 @@ export default async function CoursePage({
         {course.status === "coming-soon" ? (
           <p className="mt-2 text-ink/80">הקורס נמצא בהכנה ויפורסם כאן בקרוב.</p>
         ) : course.price ? (
-          <p className="mt-2 text-2xl font-bold text-smoked-blue" dir="ltr">
+          <p className="mt-2 text-2xl font-bold text-smoked-blue">
             {course.price} {course.currency === "ILS" ? "₪" : course.currency}
           </p>
         ) : null}

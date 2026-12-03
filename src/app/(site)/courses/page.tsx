@@ -62,7 +62,7 @@ export default async function CoursesPage() {
                     בקרוב
                   </p>
                 ) : course.price ? (
-                  <p className="font-semibold text-smoked-blue" dir="ltr">
+                  <p className="font-semibold text-smoked-blue">
                     {course.price} ₪
                   </p>
                 ) : null}
