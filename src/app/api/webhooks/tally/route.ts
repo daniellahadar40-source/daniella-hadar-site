@@ -85,7 +85,10 @@ export async function POST(request: Request) {
     await addSubscriberToList(lead, interestedListId);
   } catch (error) {
     console.error("[tally-webhook] failed to add lead to Rav-Messer:", error);
-    return Response.json({ error: "Failed to reach Rav-Messer" }, { status: 502 });
+    return Response.json(
+      { error: "Failed to reach Rav-Messer", detail: error instanceof Error ? error.message : String(error) },
+      { status: 502 }
+    );
   }
 
   return Response.json({ ok: true });
