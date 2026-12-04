@@ -1,0 +1,80 @@
+import { timingSafeEqual, createHmac } from "crypto";
+
+type TallyField = {
+  key: string;
+  label: string;
+  type: string;
+  value: unknown;
+};
+
+type TallyWebhookPayload = {
+  eventId: string;
+  eventType: string;
+  createdAt: string;
+  data: {
+    responseId: string;
+    submissionId: string;
+    fields: TallyField[];
+  };
+};
+
+function verifySignature(rawBody: string, signature: string | null, secret: string): boolean {
+  if (!signature) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest("base64");
+  const expectedBuf = Buffer.from(expected);
+  const signatureBuf = Buffer.from(signature);
+  if (expectedBuf.length !== signatureBuf.length) return false;
+  return timingSafeEqual(expectedBuf, signatureBuf);
+}
+
+function fieldValueToString(value: unknown): string {
+  if (Array.isArray(value)) return value.join(", ");
+  if (value === null || value === undefined) return "";
+  return String(value);
+}
+
+function matchField(fields: TallyField[], keywords: string[]): string {
+  const match = fields.find((field) =>
+    keywords.some((keyword) => field.label?.includes(keyword))
+  );
+  return match ? fieldValueToString(match.value) : "";
+}
+
+export async function POST(request: Request) {
+  const rawBody = await request.text();
+
+  const signingSecret = process.env.TALLY_SIGNING_SECRET;
+  if (signingSecret) {
+    const signature = request.headers.get("tally-signature");
+    if (!verifySignature(rawBody, signature, signingSecret)) {
+      return Response.json({ error: "Invalid signature" }, { status: 401 });
+    }
+  }
+
+  let payload: TallyWebhookPayload;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  if (payload.eventType !== "FORM_RESPONSE" || !payload.data?.fields) {
+    return Response.json({ error: "Unsupported payload" }, { status: 400 });
+  }
+
+  const fields = payload.data.fields;
+  const lead = {
+    name: matchField(fields, ["שם"]),
+    phone: matchField(fields, ["טלפון"]),
+    email: matchField(fields, ["אימייל", "מייל"]),
+    message: matchField(fields, ["הודעה", "הערה"]),
+    submissionId: payload.data.submissionId,
+    receivedAt: new Date().toISOString(),
+  };
+
+  // TODO: forward `lead` to Rav-Messer (רב מסר) via its API once the exact
+  // add-subscriber endpoint and auth scheme for this account are confirmed.
+  console.log("[tally-webhook] new contact-form lead:", lead);
+
+  return Response.json({ ok: true });
+}
