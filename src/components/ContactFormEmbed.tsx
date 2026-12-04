@@ -1,6 +1,8 @@
 "use client";
 
 import Script from "next/script";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { pick } from "@/lib/i18n/ui";
 
 declare global {
   interface Window {
@@ -9,6 +11,7 @@ declare global {
 }
 
 export default function ContactFormEmbed() {
+  const { lang } = useLanguage();
   return (
     <>
       <iframe
@@ -16,7 +19,7 @@ export default function ContactFormEmbed() {
         loading="lazy"
         width="100%"
         height="400"
-        title="טופס יצירת קשר"
+        title={pick({ he: "טופס יצירת קשר", en: "Contact form" }, lang)}
         className="rounded-card"
       />
       <Script

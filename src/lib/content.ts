@@ -9,14 +9,14 @@ import type { Article, AssistantSettings, Course, Faq, Service, SiteSettings, Te
 
 // עוזר קטן לבניית תיאור מלא (Portable Text) מתוך טקסט רגיל, כדי שלא לכתוב
 // אובייקטי block/span בצורה ידנית וחשופה לשגיאות עבור כל קורס.
-function paragraph(text: string, style: "normal" | "em" = "normal"): PortableTextBlock {
+export function paragraph(text: string, style: "normal" | "em" = "normal"): PortableTextBlock {
   return {
     _type: "block",
     style: "normal",
     children: [{ _type: "span", text, marks: style === "em" ? ["em"] : [] }],
   };
 }
-function bullet(text: string): PortableTextBlock {
+export function bullet(text: string): PortableTextBlock {
   return {
     _type: "block",
     style: "normal",
@@ -25,7 +25,7 @@ function bullet(text: string): PortableTextBlock {
     children: [{ _type: "span", text, marks: [] }],
   };
 }
-function numbered(text: string): PortableTextBlock {
+export function numbered(text: string): PortableTextBlock {
   return {
     _type: "block",
     style: "normal",

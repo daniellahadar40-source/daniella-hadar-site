@@ -5,22 +5,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
 import SocialLinks from "@/components/SocialLinks";
+import LanguageToggle from "@/components/LanguageToggle";
 import { MenuIcon, CloseIcon, LeafIcon } from "@/components/ui/icons";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { pick, ui } from "@/lib/i18n/ui";
 import type { SocialLink } from "@/lib/types";
-
-const navLinks = [
-  { href: "/", label: "בית" },
-  { href: "/courses", label: "קורסים" },
-  { href: "/knowledge", label: "מרכז ידע" },
-  { href: "/about", label: "אודות" },
-  { href: "/contact", label: "יצירת קשר" },
-];
 
 export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
+  const { lang } = useLanguage();
+
+  const navLinks = [
+    { href: "/", label: pick(ui.nav.home, lang) },
+    { href: "/courses", label: pick(ui.nav.courses, lang) },
+    { href: "/knowledge", label: pick(ui.nav.knowledge, lang) },
+    { href: "/about", label: pick(ui.nav.about, lang) },
+    { href: "/contact", label: pick(ui.nav.contact, lang) },
+  ];
 
   useEffect(() => {
     setOpen(false);
@@ -43,14 +47,16 @@ export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/95 backdrop-blur">
       <nav
-        aria-label="ניווט ראשי"
+        aria-label={pick(ui.nav.ariaLabel, lang)}
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-4 py-4 sm:px-6"
       >
         <Link href="/" className="flex shrink-0 items-center gap-1.5 leading-tight text-start" onClick={() => setOpen(false)}>
           <LeafIcon width={17} height={18} className="shrink-0 text-sage" />
           <span className="flex flex-col">
-            <span className="font-serif text-[22px] text-ink">דניאלה הדר</span>
-            <span className="text-xs text-smoked-blue">עובדת סוציאלית קלינית, מיצוי זכויות רפואיות</span>
+            <span className="font-serif text-[22px] text-ink">
+              {lang === "en" ? "Daniella Hadar" : "דניאלה הדר"}
+            </span>
+            <span className="text-xs text-smoked-blue">{pick(ui.siteTagline, lang)}</span>
           </span>
         </Link>
 
@@ -75,8 +81,9 @@ export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) 
         </div>
 
         <div className="flex items-center gap-4">
+          <LanguageToggle className="hidden sm:inline-flex" />
           <Button href="/contact" className="hidden shrink-0 px-5 py-2 text-sm sm:inline-flex">
-            ליצירת קשר
+            {pick(ui.header.contactCta, lang)}
           </Button>
           <SocialLinks links={socialLinks} size={24} className="hidden sm:flex" />
           <button
@@ -85,7 +92,7 @@ export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) 
             className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-ink/20 p-2 text-ink transition hover:bg-ink/5 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? "סגירת תפריט ניווט" : "פתיחת תפריט ניווט"}
+            aria-label={open ? pick(ui.nav.menuClose, lang) : pick(ui.nav.menuOpen, lang)}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <CloseIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
@@ -96,7 +103,7 @@ export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) 
       <nav
         ref={mobileNavRef}
         id="mobile-nav"
-        aria-label="ניווט ראשי - מובייל"
+        aria-label={pick(ui.nav.ariaLabelMobile, lang)}
         className={`${open ? "flex" : "hidden"} flex-col gap-1 border-t border-ink/10 bg-cream px-4 py-4 text-base text-ink lg:hidden`}
         onKeyDown={(event) => {
           if (event.key === "Escape") closeMenuAndRestoreFocus();
@@ -118,8 +125,11 @@ export default function Header({ socialLinks }: { socialLinks?: SocialLink[] }) 
             </Link>
           );
         })}
+        <div className="mt-2 flex items-center gap-3 sm:hidden">
+          <LanguageToggle />
+        </div>
         <Button href="/contact" className="mt-2 inline-block text-center sm:hidden" onClick={() => setOpen(false)}>
-          ליצירת קשר
+          {pick(ui.header.contactCta, lang)}
         </Button>
       </nav>
     </header>
