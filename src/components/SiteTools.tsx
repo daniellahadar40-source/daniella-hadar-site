@@ -8,13 +8,22 @@ import { toWhatsAppNumber } from "@/lib/phone";
 
 type TextSize = "default" | "large" | "larger";
 
+type AssistantLink = {
+  href: string;
+  label: string;
+  // true כאשר הקישור יוצא מהאתר (לדוגמה וואטסאפ) וצריך להיפתח בטאב חדש,
+  // במקום ניווט פנימי רגיל דרך next/link.
+  external?: boolean;
+};
+
 type AssistantAnswer = {
   text: string;
   href?: string;
   linkLabel?: string;
-  // true כאשר הקישור יוצא מהאתר (לדוגמה וואטסאפ) וצריך להיפתח בטאב חדש,
-  // במקום ניווט פנימי רגיל דרך next/link.
   external?: boolean;
+  // כאשר יש יותר מקישור אחד (למשל יצירת קשר + וואטסאפ); אם קיים, מוצג
+  // במקום href/linkLabel הבודדים.
+  links?: AssistantLink[];
 };
 
 const STORAGE_KEY = "daniella-accessibility-preferences";
@@ -253,7 +262,19 @@ function createAssistantAnswer(input: string, fallbackMessage: string): Assistan
     };
   }
 
-  // 5. הפניה לדניאלה בלי תשובה עניינית: מקרה אישי/זכאות/מצב רפואי, הבטחת
+  // 5. השארת פרטים / רשימת תפוצה: בלי טופס ובלי לאסוף שם/אימייל/טלפון
+  // בעוזר עצמו — רק הפניה לדניאלה.
+  if (/להשאיר פרטים|השארת פרטים|רשימת תפוצה|רשימת מתעניינים|להצטרף|דיוור|ניוזלטר|ליצור איתי קשר/.test(normalized)) {
+    return {
+      text: "כדי להשאיר פרטים או להתעניין, אפשר לפנות לדניאלה בעמוד יצירת הקשר או בוואטסאפ.",
+      links: [
+        { href: "/contact", label: "ליצירת קשר" },
+        { href: "whatsapp", label: "שליחת וואטסאפ לדניאלה", external: true },
+      ],
+    };
+  }
+
+  // 6. הפניה לדניאלה בלי תשובה עניינית: מקרה אישי/זכאות/מצב רפואי, הבטחת
   // תוצאה, וביטולים/החזרים. "קצבה" לבדה לא מפעילה את הכלל הזה.
   if (/החזר כ?ספ|ביטול עסקה|לבטל (את ה)?רכישה|לבטל מנוי/.test(normalized)) {
     return {
@@ -269,11 +290,27 @@ function createAssistantAnswer(input: string, fallbackMessage: string): Assistan
       linkLabel: "ליצירת קשר",
     };
   }
-  if (/זכאי|זכאות|מגיע לי|אבחון|רפוא|משפט|עורך דין/.test(normalized)) {
+
+  // 7. שאלה רפואית אישית: לפני כלל הזכאות/רפואה הכללי, ולפני ברירת המחדל.
+  if (/סוכרת|מחלה|תרופה|תרופות|אבחנה|אבחון|טיפול|ניתוח|יש לי|אני סובל|אני סובלת|הרופא/.test(normalized)) {
     return {
-      text: "אני לא יכול לקבוע זכאות או לתת ייעוץ רפואי או משפטי. אפשר לקרוא מידע כללי במרכז הידע, ובמקרה אישי לפנות ישירות לדניאלה.",
+      text: "אני לא יכול לענות על מצב רפואי אישי, ובבקשה אל תכתבו כאן פרטים רפואיים. לשאלה אישית אפשר לפנות לדניאלה.",
       href: "/contact",
       linkLabel: "ליצירת קשר",
+    };
+  }
+  if (/זכאי|זכאות|מגיע לי|אבחון|רפוא|משפט|עורך דין/.test(normalized)) {
+    const disabilityTopic = /נכות|קצבה/.test(normalized);
+    return {
+      text: disabilityTopic
+        ? 'אני לא יכול לקבוע זכאות או לתת ייעוץ רפואי או משפטי, אבל זה בדיוק הנושא של הקורס "קצבה בלי בירוקרטיות" שמסביר איך בודקים זכאות לקצבת נכות ומגישים תביעה. למקרה אישי אפשר לפנות ישירות לדניאלה.'
+        : "אני לא יכול לקבוע זכאות או לתת ייעוץ רפואי או משפטי. אפשר לקרוא מידע כללי במרכז הידע, ובמקרה אישי לפנות ישירות לדניאלה.",
+      links: [
+        disabilityTopic
+          ? { href: "/courses/ksavah-bli-byurokratya", label: "לקורס קצבה בלי בירוקרטיות" }
+          : { href: "/knowledge", label: "למרכז הידע" },
+        { href: "/contact", label: "ליצירת קשר" },
+      ],
     };
   }
 
@@ -341,7 +378,16 @@ function NavigationAssistant({
     const result = createAssistantAnswer(cleanValue, settings.fallbackMessage);
     // "whatsapp" הוא ערך-תפס לקישור וואטסאפ; מומר כאן לכתובת אמיתית לפי
     // מספר הטלפון שהגיע מהגדרות האתר (אותו מספר ששימוש בו ב-ContactActions).
-    if (result.href === "whatsapp" && phone) {
+    const resolveWhatsapp = (link: AssistantLink): AssistantLink =>
+      link.href === "whatsapp"
+        ? phone
+          ? { ...link, href: `https://wa.me/${toWhatsAppNumber(phone)}` }
+          : { href: "/contact", label: "ליצירת קשר" }
+        : link;
+
+    if (result.links) {
+      setAnswer({ ...result, links: result.links.map(resolveWhatsapp) });
+    } else if (result.href === "whatsapp" && phone) {
       setAnswer({ ...result, href: `https://wa.me/${toWhatsAppNumber(phone)}` });
     } else if (result.href === "whatsapp") {
       setAnswer({ ...result, href: "/contact", linkLabel: "ליצירת קשר" });
@@ -411,8 +457,36 @@ function NavigationAssistant({
         {answer && (
           <div className="rounded-xl border border-sage/70 bg-sage/15 p-3.5 text-sm leading-relaxed text-ink">
             <p>{answer.text}</p>
-            {answer.href && answer.linkLabel && (
-              answer.external ? (
+            {answer.links ? (
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {answer.links.map((link) =>
+                  link.external ? (
+                    <a
+                      key={link.href + link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block font-bold text-smoked-blue underline underline-offset-4"
+                      onClick={onClose}
+                    >
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={link.href + link.label}
+                      href={link.href}
+                      className="inline-block font-bold text-smoked-blue underline underline-offset-4"
+                      onClick={onClose}
+                    >
+                      {link.label}
+                    </Link>
+                  ),
+                )}
+              </div>
+            ) : (
+              answer.href &&
+              answer.linkLabel &&
+              (answer.external ? (
                 <a
                   href={answer.href}
                   target="_blank"
@@ -426,7 +500,7 @@ function NavigationAssistant({
                 <Link href={answer.href} className="mt-2 inline-block font-bold text-smoked-blue underline underline-offset-4" onClick={onClose}>
                   {answer.linkLabel}
                 </Link>
-              )
+              ))
             )}
           </div>
         )}
