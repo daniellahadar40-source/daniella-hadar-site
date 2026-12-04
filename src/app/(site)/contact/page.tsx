@@ -4,6 +4,7 @@ import { createPageMetadata } from "@/lib/metadata";
 import { getNewsletterMode } from "@/lib/newsletter";
 import PageHeader from "@/components/ui/PageHeader";
 import ContactActions from "@/components/ContactActions";
+import ContactFormEmbed from "@/components/ContactFormEmbed";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import LocalPhoto from "@/components/ui/LocalPhoto";
 
@@ -44,6 +45,18 @@ export default async function ContactPage() {
           בקריית גת בתיאום מראש, או אונליין בזום מכל הארץ. ליווי מול ביטוח
           לאומי והוועדות מתקיים בכל האזור — מהדרום, דרך השפלה ועד המרכז.
         </p>
+
+        <section className="mt-12 border-t border-ink/10 pt-10" aria-labelledby="contact-form-title">
+          <div className="mx-auto max-w-xl">
+            <h2 id="contact-form-title" className="text-h3 font-serif font-normal text-ink">
+              אפשר גם להשאיר פרטים
+            </h2>
+            <p className="mt-2 text-ink/80">נחזור אליכם בהקדם האפשרי.</p>
+            <div className="mt-5">
+              <ContactFormEmbed />
+            </div>
+          </div>
+        </section>
 
         <NewsletterSignup mode={newsletterMode} />
       </div>
