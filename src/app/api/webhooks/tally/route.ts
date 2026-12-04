@@ -1,4 +1,5 @@
 import { timingSafeEqual, createHmac } from "crypto";
+import { addSubscriberToList } from "@/lib/ravmesser";
 
 type TallyField = {
   key: string;
@@ -72,9 +73,20 @@ export async function POST(request: Request) {
     receivedAt: new Date().toISOString(),
   };
 
-  // TODO: forward `lead` to Rav-Messer (רב מסר) via its API once the exact
-  // add-subscriber endpoint and auth scheme for this account are confirmed.
   console.log("[tally-webhook] new contact-form lead:", lead);
+
+  const interestedListId = process.env.RAVMESSER_LIST_ID_INTERESTED;
+  if (!interestedListId) {
+    console.error("[tally-webhook] RAVMESSER_LIST_ID_INTERESTED is not configured");
+    return Response.json({ ok: true, ravMesser: "not configured" });
+  }
+
+  try {
+    await addSubscriberToList(lead, interestedListId);
+  } catch (error) {
+    console.error("[tally-webhook] failed to add lead to Rav-Messer:", error);
+    return Response.json({ error: "Failed to reach Rav-Messer" }, { status: 502 });
+  }
 
   return Response.json({ ok: true });
 }
