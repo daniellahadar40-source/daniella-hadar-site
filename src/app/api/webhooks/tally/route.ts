@@ -76,5 +76,5 @@ export async function POST(request: Request) {
   // add-subscriber endpoint and auth scheme for this account are confirmed.
   console.log("[tally-webhook] new contact-form lead:", lead);
 
-  return Response.json({ ok: true, lead });
+  return Response.json({ ok: true });
 }
