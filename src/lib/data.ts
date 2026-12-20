@@ -27,96 +27,91 @@ import type { Article, AssistantSettings, Course, Faq, Service, SiteSettings, Te
 // תוכן בידי דניאלה יתפרסם באתר בלי צורך בדיפלוי מחדש (ראו סעיף 4 בדרישות M2).
 const REVALIDATE_SECONDS = 3600;
 
-async function fetchSanity<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
+// חשוב: אסור "לבלוע" כשל API ולהחליף אותו בשקט בתוכן הגיבוי המקומי -
+// תוכן שדניאלה מחקה/הסתירה ב-Sanity עלול להופיע מחדש מתוך קוד ישן, גם
+// כשה-API פשוט נפל זמנית. לכן בכשל רשת/API אמיתי הפונקציה זורקת הלאה
+// (אחרי לוג), ו-Next.js ISR ימשיך להגיש את הגרסה האחרונה שהצליחה
+// (stale-while-error) במקום שלנו להמציא תוכן. תוכן גיבוי מקומי משמש אך
+// ורק כשה-CMS כלל לא מוגדר (isSanityConfigured === false), כלומר לפני
+// שהפרויקט חובר ל-Sanity בכלל - לא כרשת ביטחון לתקלות בזמן ריצה.
+async function fetchSanity<T>(query: string, params: Record<string, unknown> = {}): Promise<T> {
   try {
     return await client.fetch<T>(query, params, {
       next: { revalidate: REVALIDATE_SECONDS },
     });
   } catch (error) {
-    console.error("Sanity fetch failed, falling back to local draft content:", error);
-    return null;
+    console.error("Sanity fetch failed:", error);
+    throw error;
   }
-}
-
-// משלב בין קורסים אמיתיים ב-Sanity לבין קורסים שעדיין לא נוצרו שם (למשל
-// "בקרוב" ללא תאריך השקה) - קורס אמיתי עם slug תואם מחליף את גרסת ה-draft
-// המקומית; קורסים שעוד לא הוקמו ב-Sanity ממשיכים להופיע מה-draft המקומי,
-// כדי שהקטלוג לא "יתרוקן" כשרק חלק מהקורסים אושרו ופורסמו רשמית.
-function mergeCourses(realCourses: Course[]): Course[] {
-  const bySlug = new Map(realCourses.map((course) => [course.slug, course]));
-  const merged = fallbackCourses.map((course) => bySlug.get(course.slug) ?? course);
-  const fallbackSlugs = new Set(fallbackCourses.map((course) => course.slug));
-  const extras = realCourses.filter((course) => !fallbackSlugs.has(course.slug));
-  return [...merged, ...extras];
 }
 
 export async function getCourses(): Promise<Course[]> {
   if (!isSanityConfigured) return fallbackCourses;
-  const result = await fetchSanity<Course[]>(coursesQuery);
-  return mergeCourses(result ?? []);
+  return fetchSanity<Course[]>(coursesQuery);
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   if (!isSanityConfigured) {
     return fallbackCourses.find((course) => course.slug === slug) ?? null;
   }
-  const result = await fetchSanity<Course>(courseBySlugQuery, { slug });
-  return result ?? fallbackCourses.find((course) => course.slug === slug) ?? null;
+  return fetchSanity<Course | null>(courseBySlugQuery, { slug });
 }
 
+// רק קורסים גלויים לציבור (לא טיוטה ולא מוסתר) - ראו גם ההגנה הכפולה
+// בעמוד הקורס עצמו (src/app/(site)/courses/[slug]/page.tsx), שחוסמת
+// גישה ישירה גם אם ה-slug לא הוגרל כאן מראש (Next יכול לרנדר דינמית
+// slug שלא ב-generateStaticParams אלא אם dynamicParams=false מוגדר).
 export async function getCourseSlugs(): Promise<string[]> {
   const courses = await getCourses();
-  return courses.map((course) => course.slug);
+  return courses
+    .filter((course) => course.status === "published" || course.status === "coming-soon")
+    .map((course) => course.slug);
 }
 
 export async function getArticles(): Promise<Article[]> {
   if (!isSanityConfigured) return fallbackArticles;
-  const result = await fetchSanity<Article[]>(articlesQuery);
-  return result && result.length > 0 ? result : fallbackArticles;
+  return fetchSanity<Article[]>(articlesQuery);
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
   if (!isSanityConfigured) {
     return fallbackArticles.find((article) => article.slug === slug) ?? null;
   }
-  const result = await fetchSanity<Article>(articleBySlugQuery, { slug });
-  return result ?? fallbackArticles.find((article) => article.slug === slug) ?? null;
+  return fetchSanity<Article | null>(articleBySlugQuery, { slug });
 }
 
 export async function getArticleSlugs(): Promise<string[]> {
   if (!isSanityConfigured) return fallbackArticles.map((article) => article.slug);
-  const result = await fetchSanity<string[]>(articleSlugsQuery);
-  return result && result.length > 0 ? result : fallbackArticles.map((article) => article.slug);
+  return fetchSanity<string[]>(articleSlugsQuery);
 }
 
 // מחזיר רק המלצות שאושרו לפרסום במפורש (ראו שאילתת testimonialsQuery).
 export async function getTestimonials(): Promise<Testimonial[]> {
   if (!isSanityConfigured) return fallbackTestimonials;
-  const result = await fetchSanity<Testimonial[]>(testimonialsQuery);
-  return result && result.length > 0 ? result : fallbackTestimonials;
+  return fetchSanity<Testimonial[]>(testimonialsQuery);
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!isSanityConfigured) return fallbackSiteSettings;
-  const result = await fetchSanity<SiteSettings>(siteSettingsQuery);
+  const result = await fetchSanity<SiteSettings | null>(siteSettingsQuery);
+  // אין למחוק את מסמך siteSettings היחיד בכוונה - היעדרו המוחלט (ולא
+  // כשל API) מטופל כתקלת תצורה, לא כעריכת תוכן מכוונת.
   return result ?? fallbackSiteSettings;
 }
 
 export async function getServices(): Promise<Service[]> {
   if (!isSanityConfigured) return fallbackServices;
-  const result = await fetchSanity<Service[]>(servicesQuery);
-  return result && result.length > 0 ? result : fallbackServices;
+  return fetchSanity<Service[]>(servicesQuery);
 }
 
 export async function getFaqs(): Promise<Faq[]> {
   if (!isSanityConfigured) return fallbackFaqs;
-  const result = await fetchSanity<Faq[]>(faqsQuery);
-  return result && result.length > 0 ? result : fallbackFaqs;
+  return fetchSanity<Faq[]>(faqsQuery);
 }
 
 export async function getAssistantSettings(): Promise<AssistantSettings> {
   if (!isSanityConfigured) return fallbackAssistantSettings;
-  const result = await fetchSanity<Partial<AssistantSettings>>(assistantSettingsQuery);
+  const result = await fetchSanity<Partial<AssistantSettings> | null>(assistantSettingsQuery);
   if (!result) return fallbackAssistantSettings;
   return {
     ...fallbackAssistantSettings,

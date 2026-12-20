@@ -234,49 +234,65 @@ export const testimonialTranslations: Record<string, Pick<Testimonial, "quote">>
   },
 };
 
+// סדר עדיפויות אחיד לכל פונקציות התרגום: ראשית שדה אנגלי שמולא ישירות
+// ב-Sanity (ניהול עצמאי של דניאלה), אחרת התרגום הקבוע הקיים בקוד (לפי
+// מפתח יציב), אחרת הטקסט המקורי בעברית (לעולם לא מחרוזת ריקה).
 export function translateCourse(course: Course, lang: "he" | "en"): Course {
   if (lang === "he") return course;
   const translation = courseTranslations[course.slug];
-  if (!translation) return course;
   return {
     ...course,
-    title: translation.title,
-    shortDescription: translation.shortDescription,
-    audience: translation.audience ?? course.audience,
-    lessons: translation.lessons ?? course.lessons,
-    fullDescription: translation.fullDescription ?? course.fullDescription,
+    title: course.titleEn || translation?.title || course.title,
+    shortDescription: course.shortDescriptionEn || translation?.shortDescription || course.shortDescription,
+    audience: course.audienceEn || translation?.audience || course.audience,
+    lessons: course.lessonsEn ?? translation?.lessons ?? course.lessons,
+    fullDescription: course.fullDescriptionEn ?? translation?.fullDescription ?? course.fullDescription,
   };
 }
 
 export function translateService(service: Service, lang: "he" | "en"): Service {
   if (lang === "he") return service;
   const translation = serviceTranslations[service.title];
-  if (!translation) return service;
-  return { ...service, ...translation };
+  return {
+    ...service,
+    title: service.titleEn || translation?.title || service.title,
+    label: service.labelEn || translation?.label || service.label,
+    shortDescription: service.shortDescriptionEn || translation?.shortDescription || service.shortDescription,
+    audience: service.audienceEn || translation?.audience || service.audience,
+    duration: service.durationEn || translation?.duration || service.duration,
+    priceLabel: service.priceLabelEn || translation?.priceLabel || service.priceLabel,
+  };
 }
 
 export function translateFaq(faq: Faq, lang: "he" | "en"): Faq {
   if (lang === "he") return faq;
   const translation = faqTranslations[faq.question];
-  return translation ? { ...faq, ...translation } : faq;
+  return {
+    ...faq,
+    question: faq.questionEn || translation?.question || faq.question,
+    answer: faq.answerEn || translation?.answer || faq.answer,
+  };
 }
 
 export function translateTestimonial(testimonial: Testimonial, lang: "he" | "en"): Testimonial {
   if (lang === "he") return testimonial;
   const translation = testimonialTranslations[testimonial.displayName];
-  return translation ? { ...testimonial, ...translation } : testimonial;
+  return {
+    ...testimonial,
+    quote: testimonial.quoteEn || translation?.quote || testimonial.quote,
+  };
 }
 
-export function translateSiteName(name: string, lang: "he" | "en"): string {
+export function translateSiteName(name: string, lang: "he" | "en", nameEn?: string): string {
   if (lang === "he") return name;
-  return name === "דניאלה הדר" ? "Daniella Hadar" : name;
+  return nameEn || (name === "דניאלה הדר" ? "Daniella Hadar" : name);
 }
 
 const taglineTranslations: Record<string, string> = {
   "עובדת סוציאלית קלינית, מיצוי זכויות רפואיות": "Clinical social worker, medical rights advocate",
 };
 
-export function translateTagline(tagline: string | undefined, lang: "he" | "en"): string | undefined {
+export function translateTagline(tagline: string | undefined, lang: "he" | "en", taglineEn?: string): string | undefined {
   if (!tagline || lang === "he") return tagline;
-  return taglineTranslations[tagline] ?? tagline;
+  return taglineEn || taglineTranslations[tagline] || tagline;
 }

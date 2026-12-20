@@ -12,6 +12,9 @@ export default function AboutContent({ siteSettings }: { siteSettings: SiteSetti
   const { lang } = useLanguage();
   const storyParagraphs = pick(ui.about.storyParagraphs, lang);
   const approachItems = pick(ui.about.approachItems, lang);
+  // טקסט אודות לפי שפה בנפרד - אין להציג aboutText (עברית) כשנבחרה
+  // אנגלית אם לא מולא aboutTextEn; אז יוצג הטקסט המובנה באנגלית.
+  const aboutTextForLang = lang === "en" ? siteSettings.aboutTextEn : siteSettings.aboutText;
 
   return (
     <div>
@@ -30,8 +33,8 @@ export default function AboutContent({ siteSettings }: { siteSettings: SiteSetti
               sizes="(min-width: 1024px) 320px, 70vw"
             />
             <div className="prose prose-neutral max-w-none text-ink/90">
-              {siteSettings.aboutText ? (
-                <PortableText value={siteSettings.aboutText} />
+              {aboutTextForLang ? (
+                <PortableText value={aboutTextForLang} />
               ) : (
                 storyParagraphs.map((text) => <p key={text}>{text}</p>)
               )}

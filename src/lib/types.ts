@@ -22,6 +22,13 @@ export type Course = {
   currency?: string;
   purchaseUrl?: string;
   status: CourseStatus;
+  // שדות ניהול תוכן אנגלי ישירות מ-Sanity. ריקים כברירת מחדל - ראו
+  // translateCourse (src/lib/i18n/content-en.ts) לסדר העדיפויות בתצוגה.
+  titleEn?: string;
+  shortDescriptionEn?: string;
+  fullDescriptionEn?: PortableTextBlock[];
+  audienceEn?: string;
+  lessonsEn?: Lesson[];
 };
 
 export type ArticleSource = {
@@ -57,6 +64,7 @@ export type Testimonial = {
   displayName: string;
   showFullName?: boolean;
   image?: SanityImageSource;
+  quoteEn?: string;
 };
 
 export type SocialLink = {
@@ -73,6 +81,9 @@ export type SiteSettings = {
   aboutImage?: SanityImageSource;
   aboutText?: PortableTextBlock[];
   socialLinks?: SocialLink[];
+  siteNameEn?: string;
+  taglineEn?: string;
+  aboutTextEn?: PortableTextBlock[];
 };
 
 export type ServiceType = "digital" | "zoom" | "in-person" | "other";
@@ -86,12 +97,20 @@ export type Service = {
   duration?: string;
   priceLabel?: string;
   bookingUrl?: string;
+  titleEn?: string;
+  labelEn?: string;
+  shortDescriptionEn?: string;
+  audienceEn?: string;
+  durationEn?: string;
+  priceLabelEn?: string;
 };
 
 export type Faq = {
   question: string;
   answer: string;
   category?: string;
+  questionEn?: string;
+  answerEn?: string;
 };
 
 export type AssistantSettings = {

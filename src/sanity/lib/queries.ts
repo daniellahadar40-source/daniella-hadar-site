@@ -11,7 +11,9 @@ export const coursesQuery = groq`
     price,
     currency,
     status,
-    order
+    order,
+    titleEn,
+    shortDescriptionEn
   }
 `;
 
@@ -30,7 +32,12 @@ export const courseBySlugQuery = groq`
     purchaseUrl,
     status,
     seoTitle,
-    seoDescription
+    seoDescription,
+    titleEn,
+    shortDescriptionEn,
+    fullDescriptionEn,
+    audienceEn,
+    lessonsEn
   }
 `;
 
@@ -82,7 +89,8 @@ export const testimonialsQuery = groq`
     quote,
     displayName,
     showFullName,
-    image
+    image,
+    quoteEn
   }
 `;
 
@@ -97,7 +105,13 @@ export const servicesQuery = groq`
     audience,
     duration,
     priceLabel,
-    bookingUrl
+    bookingUrl,
+    titleEn,
+    labelEn,
+    shortDescriptionEn,
+    audienceEn,
+    durationEn,
+    priceLabelEn
   }
 `;
 
@@ -105,7 +119,9 @@ export const faqsQuery = groq`
   *[_type == "faq" && status == "published"] | order(order asc) {
     question,
     answer,
-    category
+    category,
+    questionEn,
+    answerEn
   }
 `;
 

@@ -33,7 +33,8 @@ export default async function CoursePage({
 }) {
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
-  if (!course || course.status === "hidden") notFound();
+  // מוסתר וטיוטה כאחד אינם נגישים דרך קישור ישיר - רק קורס פעיל או "בקרוב".
+  if (!course || course.status === "hidden" || course.status === "draft") notFound();
 
   // קישור רכישה פעיל רק עבור קורס בסטטוס "פעיל" עם קישור מאומת - קורס
   // "בקרוב" או "טיוטה" לעולם לא יציג כפתור רכישה פעיל (ראו דרישות M2, סעיף 3).

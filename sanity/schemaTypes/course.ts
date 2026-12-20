@@ -8,6 +8,7 @@ export const course = defineType({
     { name: "content", title: "תוכן", default: true },
     { name: "sale", title: "מחיר ורכישה" },
     { name: "seo", title: "SEO" },
+    { name: "english", title: "English" },
   ],
   fields: [
     defineField({
@@ -151,6 +152,54 @@ export const course = defineType({
       title: "תאריך עדכון",
       type: "datetime",
       group: "content",
+    }),
+    defineField({
+      name: "titleEn",
+      title: "Course title (English)",
+      type: "string",
+      group: "english",
+      description: "השאירו ריק כדי להציג את התרגום הקיים או את הכותרת בעברית.",
+    }),
+    defineField({
+      name: "shortDescriptionEn",
+      title: "Short description (English)",
+      type: "text",
+      rows: 3,
+      group: "english",
+      validation: (Rule) => Rule.max(280),
+    }),
+    defineField({
+      name: "fullDescriptionEn",
+      title: "Full description (English)",
+      type: "array",
+      of: [{ type: "block" }],
+      group: "english",
+    }),
+    defineField({
+      name: "audienceEn",
+      title: "Target audience (English)",
+      type: "text",
+      rows: 2,
+      group: "english",
+    }),
+    defineField({
+      name: "lessonsEn",
+      title: "Lessons (English)",
+      type: "array",
+      group: "english",
+      of: [
+        {
+          type: "object",
+          name: "lessonEn",
+          fields: [
+            defineField({ name: "title", title: "Title", type: "string", validation: (Rule) => Rule.required() }),
+            defineField({ name: "description", title: "Description", type: "text", rows: 2 }),
+          ],
+          preview: {
+            select: { title: "title" },
+          },
+        },
+      ],
     }),
   ],
   orderings: [

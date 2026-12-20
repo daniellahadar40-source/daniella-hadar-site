@@ -7,6 +7,7 @@ export const service = defineType({
   groups: [
     { name: "content", title: "תוכן", default: true },
     { name: "details", title: "פרטים ותיאום" },
+    { name: "english", title: "English" },
   ],
   fields: [
     defineField({
@@ -80,6 +81,26 @@ export const service = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({ name: "order", title: "סדר תצוגה", type: "number", initialValue: 0 }),
+    defineField({
+      name: "titleEn",
+      title: "Service name (English)",
+      type: "string",
+      group: "english",
+      validation: (Rule) => Rule.max(80),
+      description: "השאירו ריק כדי להציג את התרגום הקיים או את השם בעברית.",
+    }),
+    defineField({ name: "labelEn", title: "Short label (English)", type: "string", group: "english", validation: (Rule) => Rule.max(60) }),
+    defineField({
+      name: "shortDescriptionEn",
+      title: "Short description (English)",
+      type: "text",
+      rows: 3,
+      group: "english",
+      validation: (Rule) => Rule.max(260),
+    }),
+    defineField({ name: "audienceEn", title: "Who it's for (English)", type: "text", rows: 2, group: "english" }),
+    defineField({ name: "durationEn", title: "Duration (English)", type: "string", group: "english" }),
+    defineField({ name: "priceLabelEn", title: "Price label (English)", type: "string", group: "english" }),
   ],
   orderings: [{ title: "סדר תצוגה", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],
   preview: { select: { title: "title", subtitle: "status" } },

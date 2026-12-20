@@ -23,8 +23,8 @@ export default function FooterContent({ siteSettings }: { siteSettings: SiteSett
       <div className="mx-auto max-w-6xl px-4 py-12 text-sm sm:px-6">
         <div className="grid gap-8 sm:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <p className="font-serif text-lg text-cream">{translateSiteName(siteSettings.siteName, lang)}</p>
-            <p className="mt-1 text-cream/75">{translateTagline(siteSettings.tagline, lang)}</p>
+            <p className="font-serif text-lg text-cream">{translateSiteName(siteSettings.siteName, lang, siteSettings.siteNameEn)}</p>
+            <p className="mt-1 text-cream/75">{translateTagline(siteSettings.tagline, lang, siteSettings.taglineEn)}</p>
             <SocialLinks links={siteSettings.socialLinks} size={28} className="mt-4" />
           </div>
 

@@ -8,6 +8,7 @@ export const siteSettings = defineType({
     { name: "general", title: "כללי", default: true },
     { name: "contact", title: "פרטי קשר וקישורים" },
     { name: "seo", title: "SEO" },
+    { name: "english", title: "English" },
   ],
   fields: [
     defineField({
@@ -94,6 +95,22 @@ export const siteSettings = defineType({
     }),
     defineField({ name: "seoTitle", title: "כותרת SEO כללית", type: "string", group: "seo" }),
     defineField({ name: "seoDescription", title: "תיאור SEO כללי", type: "text", rows: 2, group: "seo" }),
+    defineField({
+      name: "siteNameEn",
+      title: "Site name (English)",
+      type: "string",
+      group: "english",
+      description: "השאירו ריק כדי להציג את התרגום הקיים או את שם האתר בעברית.",
+    }),
+    defineField({ name: "taglineEn", title: "Tagline (English)", type: "string", group: "english" }),
+    defineField({
+      name: "aboutTextEn",
+      title: "About text (English)",
+      type: "array",
+      of: [{ type: "block" }],
+      group: "english",
+      description: "אם ריק, יוצג הטקסט המובנה באנגלית שכבר קיים באתר (לא טקסט עברי).",
+    }),
   ],
   preview: {
     prepare() {

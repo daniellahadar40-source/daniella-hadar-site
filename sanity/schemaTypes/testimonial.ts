@@ -4,12 +4,17 @@ export const testimonial = defineType({
   name: "testimonial",
   title: "המלצה",
   type: "document",
+  groups: [
+    { name: "content", title: "תוכן", default: true },
+    { name: "english", title: "English" },
+  ],
   fields: [
     defineField({
       name: "quote",
       title: "טקסט ההמלצה",
       type: "text",
       rows: 4,
+      group: "content",
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -64,6 +69,14 @@ export const testimonial = defineType({
       title: "סדר תצוגה",
       type: "number",
       initialValue: 0,
+    }),
+    defineField({
+      name: "quoteEn",
+      title: "Quote (English)",
+      type: "text",
+      rows: 4,
+      group: "english",
+      description: "השאירו ריק כדי להציג את התרגום הקיים או את הציטוט בעברית.",
     }),
   ],
   preview: {
