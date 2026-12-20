@@ -36,7 +36,7 @@ export default function PixelTest({ pixelId }: { pixelId: string }) {
     setStatus("טוען את הפיקסל לבדיקה חד פעמית…");
 
     const fbq = function (...args: unknown[]) {
-      if (fbq.callMethod) fbq.callMethod.apply(fbq, args);
+      if (fbq.callMethod) fbq.callMethod(...args);
       else fbq.queue.push(args);
     } as PixelQueue;
     fbq.queue = [];
