@@ -1,8 +1,10 @@
 import { groq } from "next-sanity";
 
-// רשימת קורסים גלויים לאתר הציבורי (לא "לא מוצג"), ממוינת לפי סדר תצוגה.
+// רשימת קורסים גלויים לאתר הציבורי בלבד - "פעיל" או "בקרוב". "טיוטה"
+// ו"לא מוצג" מסוננים כבר ברמת השאילתה (לא רק ברמת הקומפוננטה), כדי
+// שכל שימוש עתידי ב-getCourses() יהיה בטוח מראש ולא יחשוף אותם בטעות.
 export const coursesQuery = groq`
-  *[_type == "course" && status != "hidden"] | order(order asc) {
+  *[_type == "course" && status in ["published", "coming-soon"]] | order(order asc) {
     _id,
     title,
     "slug": slug.current,
@@ -40,8 +42,6 @@ export const courseBySlugQuery = groq`
     lessonsEn
   }
 `;
-
-export const courseSlugsQuery = groq`*[_type == "course" && status != "hidden"].slug.current`;
 
 export const articlesQuery = groq`
   *[_type == "article" && status == "published"] | order(publishedAt desc) {

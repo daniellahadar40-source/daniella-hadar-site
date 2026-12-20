@@ -17,7 +17,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
-  if (!course) return {};
+  // אותה הגנה כמו בעמוד עצמו - אין להפיק metadata (כולל canonical/OG)
+  // לקורס שבכל מקרה יחזיר 404, כדי שלא יישאר רמז עקיף לתוכן לא-ציבורי.
+  if (!course || course.status === "hidden" || course.status === "draft") return {};
   return createPageMetadata({
     title: course.title,
     description: course.shortDescription,
