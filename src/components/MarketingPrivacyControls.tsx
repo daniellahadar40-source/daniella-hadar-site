@@ -180,3 +180,5 @@ export function MarketingPrivacyPreferences() {
     </section>
   );
 }
+export { MarketingPrivacyProvider as MarketingConsentProvider };
+export { MarketingPrivacyPreferences as MarketingPrivacyControls };
