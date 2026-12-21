@@ -19,17 +19,19 @@ export function PrivacyPolicyContent() {
   const { lang } = useLanguage();
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
-      <p className="text-sm font-semibold">{pick(lang, { he: "טיוטה לאישור בעלים וייעוץ משפטי לפני ייצור", en: "Draft for owner and legal approval before production" })}</p>
-      <h1 className="mt-3 text-4xl font-bold">{pick(lang, { he: "מדיניות פרטיות", en: "Privacy policy" })}</h1>
-      <p className="mt-5 leading-8">{pick(lang, { he: "מדיניות זו מתארת את האתר הציבורי כיום ואת הטמעת Meta Pixel המוצעת בגרסת Preview בלבד. בייצור הפיקסל אינו נטען עד לאישור נפרד ומפורש.", en: "This policy describes the current public website and the proposed Meta Pixel implementation in Preview only. In production the pixel does not load until separate explicit approval." })}</p>
+      <p className="text-sm font-semibold">{pick({ he: "טיוטה לאישור בעלים וייעוץ משפטי לפני ייצור", en: "Draft for owner and legal approval before production" }, lang)}</p>
+      <h1 className="mt-3 text-4xl font-bold">{pick({ he: "מדיניות פרטיות", en: "Privacy policy" }, lang)}</h1>
+      <p className="mt-5 leading-8">{pick({ he: "מדיניות זו מתארת את האתר הציבורי כיום ואת הטמעת Meta Pixel המוצעת בגרסת Preview בלבד. בייצור הפיקסל אינו נטען עד לאישור נפרד ומפורש.", en: "This policy describes the current public website and the proposed Meta Pixel implementation in Preview only. In production the pixel does not load until separate explicit approval." }, lang)}</p>
       {sections.map((section) => (
         <section key={section.title.en} className="mt-10">
-          <h2 className="text-2xl font-bold">{pick(lang, section.title)}</h2>
-          <p className="mt-3 leading-8">{pick(lang, section.text)}</p>
+          <h2 className="text-2xl font-bold">{pick(section.title, lang)}</h2>
+          <p className="mt-3 leading-8">{pick(section.text, lang)}</p>
         </section>
       ))}
       <MarketingPrivacyControls />
-      <p className="mt-10"><Link className="underline" href={lang === "en" ? "/en" : "/"}>{pick(lang, { he: "חזרה לדף הבית", en: "Back to home" })}</Link></p>
+      <p className="mt-10"><Link className="underline" href={lang === "en" ? "/en" : "/"}>{pick({ he: "חזרה לדף הבית", en: "Back to home" }, lang)}</Link></p>
     </main>
   );
 }
+
+export default PrivacyPolicyContent;
