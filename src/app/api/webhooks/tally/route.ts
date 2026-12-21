@@ -68,12 +68,10 @@ export async function POST(request: Request) {
     name: matchField(fields, ["שם"]),
     phone: matchField(fields, ["טלפון"]),
     email: matchField(fields, ["אימייל", "מייל"]),
-    message: matchField(fields, ["הודעה", "הערה"]),
-    submissionId: payload.data.submissionId,
-    receivedAt: new Date().toISOString(),
   };
 
-  console.log("[tally-webhook] new contact-form lead:", lead);
+  // Do not log contact details, message contents, or submission identifiers.
+  console.info("[tally-webhook] contact form received");
 
   const interestedListId = process.env.RAVMESSER_LIST_ID_INTERESTED;
   if (!interestedListId) {
@@ -83,8 +81,8 @@ export async function POST(request: Request) {
 
   try {
     await addSubscriberToList(lead, interestedListId);
-  } catch (error) {
-    console.error("[tally-webhook] failed to add lead to Rav-Messer:", error);
+  } catch {
+    console.error("[tally-webhook] failed to add lead to Rav-Messer");
     return Response.json({ error: "Failed to reach Rav-Messer" }, { status: 502 });
   }
 

@@ -55,6 +55,9 @@ export default function FooterContent({ siteSettings }: { siteSettings: SiteSett
             <Link href="/privacy-policy" className="hover:text-cream">
               {pick(ui.footer.privacy, lang)}
             </Link>
+            <Link href="/privacy-policy#marketing-preferences" className="hover:text-cream">
+              {pick({ he: "העדפות פרטיות", en: "Privacy preferences" }, lang)}
+            </Link>
           </div>
         </div>
         <p className="mt-8 border-t border-cream/15 pt-6 text-xs text-cream/60">{pick(ui.footer.legalLine, lang)}</p>
