@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { EXISTING_META_PIXEL_ID } from "../../src/lib/marketing-privacy";
 
 export const siteSettings = defineType({
   name: "siteSettings",
@@ -8,6 +9,7 @@ export const siteSettings = defineType({
     { name: "general", title: "כללי", default: true },
     { name: "contact", title: "פרטי קשר וקישורים" },
     { name: "seo", title: "SEO" },
+    { name: "marketing", title: "חיבורים ומערכות שיווק" },
     { name: "english", title: "English" },
   ],
   fields: [
@@ -92,6 +94,23 @@ export const siteSettings = defineType({
           preview: { select: { title: "platform", subtitle: "url" } },
         },
       ],
+    }),
+    defineField({
+      name: "metaPixelId",
+      title: "מזהה הפיקסל הקיים של Meta",
+      type: "string",
+      group: "marketing",
+      initialValue: EXISTING_META_PIXEL_ID,
+      description: "מזהה הפיקסל הקיים: 774455867193130. בשלב זה נשמרת ההגדרה בלבד; אין פיקסל פעיל ואין שליחת נתונים ל-Meta. אין להזין קוד, אסימוני גישה או פרטי לקוחות.",
+      validation: (Rule) => Rule.regex(/^\d{10,20}$/).error("יש להזין מזהה פיקסל מספרי בלבד."),
+    }),
+    defineField({
+      name: "metaTrackingRequested",
+      title: "בקשה להפעלה עתידית של מדידה שיווקית",
+      type: "boolean",
+      group: "marketing",
+      initialValue: false,
+      description: "סימון זה אינו מפעיל מעקב. הפעלה מותנית בבדיקת Meta, אישור עמודים בקוד, הסכמה מפורשת ובדיקת אבטחה. כל העמודים חסומים כרגע.",
     }),
     defineField({ name: "seoTitle", title: "כותרת SEO כללית", type: "string", group: "seo" }),
     defineField({ name: "seoDescription", title: "תיאור SEO כללי", type: "text", rows: 2, group: "seo" }),

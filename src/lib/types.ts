@@ -84,6 +84,8 @@ export type SiteSettings = {
   siteNameEn?: string;
   taglineEn?: string;
   aboutTextEn?: PortableTextBlock[];
+  metaPixelId?: string;
+  metaTrackingRequested?: boolean;
 };
 
 export type ServiceType = "digital" | "zoom" | "in-person" | "other";

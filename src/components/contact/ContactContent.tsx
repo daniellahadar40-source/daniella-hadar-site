@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import ContactActions from "@/components/ContactActions";
 import ContactFormEmbed from "@/components/ContactFormEmbed";
@@ -45,6 +46,10 @@ export default function ContactContent({
               {pick(ui.contact.formTitle, lang)}
             </h2>
             <p className="mt-2 text-ink/80">{pick(ui.contact.formBody, lang)}</p>
+            <p className="mt-3 rounded-card bg-champagne/30 p-3 text-sm text-ink/85">
+              {pick({ he: "אנא השאירו רק פרטי קשר הדרושים למענה. אין לשלוח בטופס מידע רפואי אישי, אבחנות, מסמכים או פרטי זהות.", en: "Please only provide contact details needed for a response. Do not submit personal medical information, diagnoses, documents or identity details." }, lang)}{" "}
+              <Link href="/privacy-policy" className="font-semibold underline">{pick({ he: "מדיניות הפרטיות", en: "Privacy policy" }, lang)}</Link>.
+            </p>
             <div className="mt-5">
               <ContactFormEmbed />
             </div>
