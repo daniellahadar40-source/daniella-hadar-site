@@ -2,149 +2,181 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { pick } from "@/lib/i18n/ui";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   canOfferMetaConsent,
-  createMarketingConsent,
   MARKETING_CONSENT_KEY,
   parseMarketingConsent,
+  resolveMetaPixelId,
+  serializeMarketingConsent,
   type MarketingChoice,
-  type MarketingConsent,
 } from "@/lib/marketing-privacy";
+
+type Fbq = {
+  (...args: unknown[]): void;
+  callMethod?: (...args: unknown[]) => void;
+  queue: unknown[][];
+  loaded: boolean;
+  version: string;
+  push: Fbq;
+};
+
+declare global {
+  interface Window { fbq?: Fbq; _fbq?: Fbq }
+}
 
 type ConsentContextValue = {
   ready: boolean;
   eligible: boolean;
-  consent: MarketingConsent | null;
+  consent: MarketingChoice | null;
   choose: (choice: MarketingChoice) => void;
-  reset: () => void;
+  openPreferences: () => void;
 };
 
-const ConsentContext = createContext<ConsentContextValue | null>(null);
+const ConsentContext = createContext<ConsentContextValue>({
+  ready: false, eligible: false, consent: null, choose: () => {}, openPreferences: () => {},
+});
 
-function useMarketingConsent() {
-  const context = useContext(ConsentContext);
-  if (!context) throw new Error("MarketingConsentProvider is required");
-  return context;
-}
+const buttonClass = "rounded-full px-5 py-2.5 text-sm font-semibold transition";
 
-function readPreference() {
-  try {
-    return parseMarketingConsent(window.localStorage.getItem(MARKETING_CONSENT_KEY));
-  } catch {
-    return null;
-  }
-}
-
-export function MarketingConsentProvider({
-  children,
-  pixelId,
-  requested,
+export function MarketingPrivacyProvider({
+  children, pixelId, requested = false, previewEnabled = false,
 }: {
   children: ReactNode;
-  pixelId?: string;
-  requested: boolean;
+  pixelId?: string | null;
+  requested?: boolean;
+  previewEnabled?: boolean;
 }) {
-  const pathname = usePathname() ?? "";
-  const [consent, setConsent] = useState<MarketingConsent | null>(null);
+  const pathname = usePathname();
+  const isEnglish = Boolean(pathname?.startsWith("/en"));
+  const resolvedPixelId = resolveMetaPixelId(pixelId);
+  const eligible = canOfferMetaConsent({ pathname, requested, pixelId: resolvedPixelId, previewEnabled });
   const [ready, setReady] = useState(false);
-  // CMS settings cannot override the hard-coded approval gate. No route is
-  // eligible at present. No SDK, pixel request, or third-party script exists.
-  const eligible = canOfferMetaConsent({ pathname, requested, pixelId });
+  const [consent, setConsent] = useState<MarketingChoice | null>(null);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const initializedPixelId = useRef<string | null>(null);
+  const lastPageViewPath = useRef<string | null>(null);
 
   useEffect(() => {
-    setConsent(readPreference());
+    try { setConsent(parseMarketingConsent(window.localStorage.getItem(MARKETING_CONSENT_KEY))?.choice ?? null); } catch { setConsent(null); }
     setReady(true);
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === MARKETING_CONSENT_KEY || event.key === null) setConsent(readPreference());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    const openFromHash = () => { if (window.location.hash === "#marketing-preferences") setPreferencesOpen(true); };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
   }, []);
 
-  function choose(choice: MarketingChoice) {
-    // Do not collect a prospective approval while marketing is unavailable.
-    if (choice === "granted" && !eligible) return;
-    const next = createMarketingConsent(choice);
-    setConsent(next);
-    try {
-      window.localStorage.setItem(MARKETING_CONSENT_KEY, JSON.stringify(next));
-    } catch {
-      // The preference applies in this tab only if storage is unavailable.
+  const choose = useCallback((choice: MarketingChoice) => {
+    setConsent(choice);
+    try { window.localStorage.setItem(MARKETING_CONSENT_KEY, serializeMarketingConsent(choice)); } catch {}
+    if (choice === "denied") {
+      lastPageViewPath.current = null;
+      try { window.fbq?.("consent", "revoke"); } catch {}
+      document.documentElement.dataset.metaPixelState = "denied";
     }
-  }
+    setPreferencesOpen(false);
+  }, []);
 
-  function reset() {
-    setConsent(null);
-    try {
-      window.localStorage.removeItem(MARKETING_CONSENT_KEY);
-    } catch {
-      // Default remains no consent.
+  const openPreferences = useCallback(() => setPreferencesOpen(true), []);
+
+  // The Meta SDK is created and loaded only here: Preview-gated, after an
+  // explicit grant. PageView is the only event, with no custom parameters.
+  // Internal route changes send one further PageView per pathname, also
+  // only while consent remains granted. Revoking consent stops later sends
+  // in this app and calls fbq consent revoke when the SDK already loaded.
+  useEffect(() => {
+    if (!ready) return;
+    if (!eligible || consent !== "granted" || !resolvedPixelId) {
+      if (eligible && consent === "denied") document.documentElement.dataset.metaPixelState = "denied";
+      else if (eligible && consent === null) document.documentElement.dataset.metaPixelState = "awaiting-consent";
+      else document.documentElement.dataset.metaPixelState = "disabled";
+      return;
     }
-  }
+    const currentPath = pathname ?? "/";
+    if (lastPageViewPath.current === currentPath && initializedPixelId.current === resolvedPixelId) return;
+    if (!window.fbq) {
+      const fbq = ((...args: unknown[]) => {
+        if (fbq.callMethod) fbq.callMethod(...args); else fbq.queue.push(args);
+      }) as Fbq;
+      fbq.queue = []; fbq.loaded = true; fbq.version = "2.0"; fbq.push = fbq;
+      window.fbq = fbq; window._fbq = fbq;
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://connect.facebook.net/en_US/fbevents.js";
+      script.dataset.metaPixelSdk = "true";
+      document.head.appendChild(script);
+    }
+    const fbq = window.fbq;
+    if (initializedPixelId.current !== resolvedPixelId) {
+      fbq("set", "autoConfig", false, resolvedPixelId);
+      fbq("consent", "grant");
+      fbq("init", resolvedPixelId);
+      initializedPixelId.current = resolvedPixelId;
+    }
+    fbq("trackSingle", resolvedPixelId, "PageView");
+    lastPageViewPath.current = currentPath;
+    document.documentElement.dataset.metaPixelState = "pageview-sent";
+  }, [ready, eligible, consent, resolvedPixelId, pathname]);
+
+  const value = useMemo(() => ({ ready, eligible, consent, choose, openPreferences }), [ready, eligible, consent, choose, openPreferences]);
+  const t = isEnglish ? {
+    title: "Preview only: Meta measurement", body: "This is a preview version for owner approval. Only if you agree will Meta Pixel load and send a PageView only, with no custom parameters and no medical or form information. You may decline; nothing will load.", grant: "I agree", deny: "I decline", preferences: "Privacy preferences", policy: "Privacy policy", status: "Current choice", granted: "Agreed", denied: "Declined", undecided: "Not chosen yet", close: "Close",
+  } : {
+    title: "גרסת בדיקה בלבד: מדידה של Meta", body: "זוהי גרסת Preview לאישור הבעלים. רק אם תאשרו ייטען Meta Pixel ויישלח אירוע PageView בלבד, בלי פרמטרים מותאמים ובלי מידע רפואי או פרטי טפסים. אפשר לסרב; במקרה כזה לא ייטען דבר.", grant: "אני מסכימ/ה", deny: "אני מסרב/ת", preferences: "העדפות פרטיות", policy: "מדיניות פרטיות", status: "הבחירה הנוכחית", granted: "אושר", denied: "סורב", undecided: "טרם נבחר", close: "סגירה",
+  };
 
   return (
-    <ConsentContext.Provider value={{ ready, eligible, consent, choose, reset }}>
+    <ConsentContext.Provider value={value}>
       {children}
-      <MarketingConsentBanner />
+      {eligible && ready && consent === null && !preferencesOpen ? (
+        <section role="region" aria-label={t.title} data-meta-pixel-consent="banner" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-3xl border border-black/10 bg-white p-5 shadow-2xl sm:inset-x-6">
+          <h2 className="text-lg font-bold">{t.title}</h2>
+          <p className="mt-2 text-sm leading-6">{t.body}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => choose("granted")} className={`${buttonClass} bg-black text-white`}>{t.grant}</button>
+            <button type="button" onClick={() => choose("denied")} className={`${buttonClass} border border-black/20 bg-white`}>{t.deny}</button>
+            <button type="button" onClick={openPreferences} className="text-sm font-semibold underline">{t.preferences}</button>
+            <Link href={isEnglish ? "/en/privacy-policy" : "/privacy-policy"} className="text-sm underline">{t.policy}</Link>
+          </div>
+        </section>
+      ) : null}
+      {preferencesOpen ? (
+        <div role="dialog" aria-modal="true" aria-label={t.preferences} className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center">
+          <section className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl">
+            <h2 className="text-xl font-bold">{t.preferences}</h2>
+            <p className="mt-3 text-sm leading-6">{eligible ? t.body : (isEnglish ? "Meta Pixel is not loaded in production. No marketing measurement choice is active." : "Meta Pixel אינו נטען בייצור. אין כרגע בחירת מדידה שיווקית פעילה.")}</p>
+            <p className="mt-3 text-sm">{t.status}: <strong>{consent === "granted" ? t.granted : consent === "denied" ? t.denied : t.undecided}</strong></p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {eligible ? <button type="button" onClick={() => choose("granted")} className={`${buttonClass} bg-black text-white`}>{t.grant}</button> : null}
+              {eligible ? <button type="button" onClick={() => choose("denied")} className={`${buttonClass} border border-black/20 bg-white`}>{t.deny}</button> : null}
+              <button type="button" onClick={() => setPreferencesOpen(false)} className={`${buttonClass} bg-black/5`}>{t.close}</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </ConsentContext.Provider>
   );
 }
 
-function MarketingConsentBanner() {
-  const { lang } = useLanguage();
-  const { ready, eligible, consent, choose } = useMarketingConsent();
-  // Never show a misleading opt-in where marketing is not actually available.
-  if (!ready || !eligible || consent) return null;
-
+export function MarketingPrivacyPreferences() {
+  const { ready, eligible, consent, choose, openPreferences } = useContext(ConsentContext);
+  const pathname = usePathname();
+  const isEnglish = Boolean(pathname?.startsWith("/en"));
+  if (!ready) return null;
   return (
-    <section aria-label={pick({ he: "בחירת פרטיות", en: "Privacy choice" }, lang)}
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-card border border-ink/15 bg-white p-5 shadow-xl sm:p-6">
-      <h2 className="font-serif text-lg text-ink">{pick({ he: "העדפות מדידה שיווקית", en: "Marketing measurement preferences" }, lang)}</h2>
-      <p className="mt-2 text-sm text-ink/85">{pick({
-        he: "מדידה שיווקית באמצעות Meta היא אופציונלית ואינה משפיעה על הגישה לאתר. ניתן לסרב או לשנות את הבחירה בכל עת.",
-        en: "Marketing measurement using Meta is optional and does not affect site access. You can refuse or change your choice at any time.",
-      }, lang)}{" "}<Link href="/privacy-policy#marketing-preferences" className="font-semibold underline">{pick({ he: "מדיניות פרטיות", en: "Privacy policy" }, lang)}</Link></p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" onClick={() => choose("denied")} className="rounded-card border border-smoked-blue px-4 py-2 font-semibold text-smoked-blue">{pick({ he: "לא מסכימ/ה", en: "Decline" }, lang)}</button>
-        <button type="button" onClick={() => choose("granted")} className="rounded-card border border-smoked-blue px-4 py-2 font-semibold text-smoked-blue">{pick({ he: "מסכימ/ה", en: "Accept" }, lang)}</button>
-      </div>
-    </section>
-  );
-}
-
-export function MarketingPrivacyControls() {
-  const { lang } = useLanguage();
-  const { ready, eligible, consent, choose, reset } = useMarketingConsent();
-  return (
-    <section id="marketing-preferences" aria-labelledby="marketing-preferences-title" className="mt-8 scroll-mt-24 rounded-card border border-ink/15 bg-white p-5 sm:p-6">
-      <h2 id="marketing-preferences-title" className="font-serif text-xl text-ink">{pick({ he: "ניהול העדפות פרטיות", en: "Manage privacy preferences" }, lang)}</h2>
-      <p className="mt-2 text-sm text-ink/85">{pick({
-        he: "נכון לעכשיו מדידה שיווקית באמצעות Meta אינה פעילה באף עמוד באתר. אין צורך לאשר מעקב כדי להשתמש באתר.",
-        en: "Meta marketing measurement is currently inactive on every page. You do not need to accept tracking to use the site.",
-      }, lang)}</p>
-      {ready && (
-        <>
-          <p role="status" className="mt-3 text-sm font-semibold text-ink">
-            {consent?.choice === "denied"
-              ? pick({ he: "העדפה: ללא מעקב שיווקי", en: "Preference: no marketing tracking" }, lang)
-              : eligible && consent?.choice === "granted"
-                ? pick({ he: "העדפה: אישור מדידה שיווקית", en: "Preference: marketing measurement accepted" }, lang)
-                : pick({ he: "לא ניתנה הסכמה למעקב", en: "No tracking consent granted" }, lang)}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => choose("denied")} className="rounded-card border border-smoked-blue px-4 py-2 text-sm font-semibold text-smoked-blue">{pick({ he: "סרב/י או בטל/י הסכמה", en: "Decline or withdraw consent" }, lang)}</button>
-            {eligible && (
-              <button type="button" onClick={() => choose("granted")} className="rounded-card border border-smoked-blue px-4 py-2 text-sm font-semibold text-smoked-blue">{pick({ he: "אשר/י", en: "Accept" }, lang)}</button>
-            )}
-            {consent && (
-              <button type="button" onClick={reset} className="px-3 py-2 text-sm font-semibold text-smoked-blue underline">{pick({ he: "איפוס הבחירה", en: "Reset choice" }, lang)}</button>
-            )}
-          </div>
-        </>
-      )}
+    <section id="marketing-preferences" className="mt-10 rounded-3xl border border-black/10 p-6">
+      <h2 className="text-xl font-bold">{isEnglish ? "Privacy preferences" : "העדפות פרטיות"}</h2>
+      <p className="mt-3 leading-7">{eligible
+        ? (isEnglish ? "Preview only: Meta Pixel loads only after explicit agreement and sends PageView only. You can change or withdraw your choice here." : "בגרסת Preview בלבד: Meta Pixel נטען רק אחרי הסכמה מפורשת ושולח PageView בלבד. אפשר לשנות או לבטל את הבחירה כאן.")
+        : (isEnglish ? "Meta Pixel is not loaded in production, so no marketing measurement choice is active." : "Meta Pixel אינו נטען בייצור, ולכן אין כרגע בחירת מדידה שיווקית פעילה.")}</p>
+      {eligible ? (
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" onClick={() => choose("granted")} className={`${buttonClass} bg-black text-white`}>{isEnglish ? "I agree" : "אני מסכימ/ה"}</button>
+          <button type="button" onClick={() => choose("denied")} className={`${buttonClass} border border-black/20 bg-white`}>{isEnglish ? "I decline / withdraw" : "אני מסרב/ת / מבטל/ת"}</button>
+          <button type="button" onClick={openPreferences} className="text-sm font-semibold underline">{isEnglish ? "Open preferences" : "פתיחת העדפות"}</button>
+          <span className="text-sm">{consent === "granted" ? (isEnglish ? "Current: agreed" : "נוכחי: אושר") : consent === "denied" ? (isEnglish ? "Current: declined" : "נוכחי: סורב") : (isEnglish ? "Current: not chosen" : "נוכחי: טרם נבחר")}</span>
+        </div>
+      ) : null}
     </section>
   );
 }
