@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import SkipLink from "@/components/SkipLink";
 import JsonLd from "@/components/JsonLd";
 import SiteTools from "@/components/SiteTools";
+import { MarketingConsentProvider } from "@/components/MarketingPrivacyControls";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { getAssistantSettings, getSiteSettings } from "@/lib/data";
 import { createPageMetadata, DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/metadata";
@@ -81,12 +82,14 @@ export default async function RootLayout({
     <html lang="he" dir="rtl" className={`${assistant.variable} ${suezOne.variable}`}>
       <body className="font-assistant">
         <LanguageProvider>
-          <JsonLd data={structuredData} />
-          <SkipLink />
-          <Header socialLinks={siteSettings.socialLinks} />
-          <main id="main">{children}</main>
-          <Footer />
-          <SiteTools assistantSettings={assistantSettings} phone={siteSettings.phone} />
+          <MarketingConsentProvider pixelId={siteSettings.metaPixelId} requested={siteSettings.metaTrackingRequested === true} previewEnabled={process.env.VERCEL_ENV==="preview"}>
+            <JsonLd data={structuredData} />
+            <SkipLink />
+            <Header socialLinks={siteSettings.socialLinks} />
+            <main id="main">{children}</main>
+            <Footer />
+            <SiteTools assistantSettings={assistantSettings} phone={siteSettings.phone} />
+          </MarketingConsentProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -27,7 +27,7 @@ async function getAccessToken(): Promise<string> {
     }),
   });
   if (!res.ok) {
-    throw new Error(`Rav-Messer auth failed: ${res.status} ${await res.text()}`);
+    throw new Error(`Rav-Messer auth failed: ${res.status}`);
   }
 
   const data = await res.json();
@@ -60,6 +60,6 @@ export async function addSubscriberToList(lead: RavMesserLead, listId: string): 
     }),
   });
   if (!res.ok) {
-    throw new Error(`Rav-Messer addSubscriber failed: ${res.status} ${await res.text()}`);
+    throw new Error(`Rav-Messer addSubscriber failed: ${res.status}`);
   }
 }
