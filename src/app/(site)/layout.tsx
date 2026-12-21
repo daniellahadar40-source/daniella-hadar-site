@@ -82,7 +82,7 @@ export default async function RootLayout({
     <html lang="he" dir="rtl" className={`${assistant.variable} ${suezOne.variable}`}>
       <body className="font-assistant">
         <LanguageProvider>
-          <MarketingConsentProvider pixelId={siteSettings.metaPixelId} requested={siteSettings.metaTrackingRequested === true}>
+          <MarketingConsentProvider pixelId={siteSettings.metaPixelId} requested={siteSettings.metaTrackingRequested === true} previewEnabled={process.env.VERCEL_ENV==="preview"}>
             <JsonLd data={structuredData} />
             <SkipLink />
             <Header socialLinks={siteSettings.socialLinks} />
