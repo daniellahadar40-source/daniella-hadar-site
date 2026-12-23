@@ -12,7 +12,7 @@ import type { Course } from "@/lib/types";
 export default function CourseDetailContent({ course: courseRaw }: { course: Course }) {
   const { lang } = useLanguage();
   const course = translateCourse(courseRaw, lang);
-  const canPurchase = course.status !== "coming_soon" && Boolean(course.purchaseUrl);
+  const canPurchase = course.status !== "coming-soon" && Boolean(course.purchaseUrl);
 
   // תיקון 5 (Preview): דף הקורס הזה מנוסח בקוד לכולם, בלי לשנות תוכן CMS חי.
   if (courseRaw.slug === "ksavah-bli-byurokratya") {
