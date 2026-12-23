@@ -33,7 +33,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
           <Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-xl md:w-auto md:px-12">להצטרף לקורס — 147 ₪</Button>
           <p className="mt-4 font-medium text-ink/75">שעה אחת · גישה ללא הגבלת זמן · תשלום מאובטח בקארדקום</p>
         </div>
-        <div className="relative mb-12 aspect-[16/9] overflow-hidden rounded-3xl bg-sand"><CmsImage image={course.coverImage} alt={course.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 768px" fallback={<AbstractArt variant="course" />} /></div>
+        <div className="mb-12 overflow-hidden rounded-3xl bg-sand"><CmsImage image={course.coverImage} alt={course.title} className="aspect-[16/9] w-full" imgClassName="h-full w-full object-cover" fallback={<AbstractArt variant="course" />} /></div>
         <h2 className="mb-4 font-serif text-3xl font-bold text-ink">מה מקבלים בקורס?</h2>
         <ul className="mb-12 list-disc space-y-3 pr-6 text-lg leading-relaxed text-ink/85">
           <li>מפת דרכים ברורה: מהבדיקות הראשונות ועד להגשת הבקשה.</li>
@@ -61,7 +61,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
     <div className="mx-auto max-w-3xl px-4 py-14 md:px-6 md:py-20">
       <SectionLabel>{course.category}</SectionLabel>
       <h1 className="mb-6 font-serif text-4xl font-bold text-ink md:text-5xl">{course.title}</h1>
-      <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-3xl bg-sand"><CmsImage image={course.coverImage} alt={course.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 768px" fallback={<AbstractArt variant="course" />} /></div>
+      <div className="mb-10 overflow-hidden rounded-3xl bg-sand"><CmsImage image={course.coverImage} alt={course.title} className="aspect-[16/9] w-full" imgClassName="h-full w-full object-cover" fallback={<AbstractArt variant="course" />} /></div>
       <div className="mb-8 flex flex-wrap items-center gap-4">
         {course.price != null && <span className="font-serif text-3xl font-bold text-terracotta">{course.price} {course.currency || "₪"}</span>}
         {course.duration && <span className="text-ink/70">{course.duration}</span>}
