@@ -59,18 +59,18 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 md:px-6 md:py-20">
-      <SectionLabel>{course.category}</SectionLabel>
+      <SectionLabel>{lang === "en" ? "Digital course" : "קורס דיגיטלי"}</SectionLabel>
       <h1 className="mb-6 font-serif text-4xl font-bold text-ink md:text-5xl">{course.title}</h1>
       <div className="mb-10 overflow-hidden rounded-3xl bg-sand"><CmsImage image={course.coverImage} alt={course.title} className="aspect-[16/9] w-full" imgClassName="h-full w-full object-cover" fallback={<AbstractArt variant="course" />} /></div>
       <div className="mb-8 flex flex-wrap items-center gap-4">
-        {course.price != null && <span className="font-serif text-3xl font-bold text-terracotta">{course.price} {course.currency || "₪"}</span>}
+        {course.priceLabel && <span className="font-serif text-3xl font-bold text-terracotta">{course.priceLabel}</span>}
         {course.duration && <span className="text-ink/70">{course.duration}</span>}
+        {course.audience && <span className="text-ink/70">{course.audience}</span>}
       </div>
       {course.shortDescription && <p className="mb-10 text-xl leading-relaxed text-ink/85">{course.shortDescription}</p>}
       {course.fullDescription && course.fullDescription.length > 0 && <div className="prose prose-lg mb-12 max-w-none text-ink/85 prose-headings:font-serif prose-headings:text-ink"><PortableText value={course.fullDescription} /></div>}
-      {course.lessons && course.lessons.length > 0 && (<ul className="mb-12 space-y-3">{course.lessons.map((lesson, i) => (<li key={i} className="rounded-2xl border border-ink/10 bg-white/60 p-4 text-ink/85">{lesson.title}{lesson.duration ? ` · ${lesson.duration}` : ""}</li>))}</ul>)}
       <div className="rounded-3xl bg-olive/10 p-8 text-center">
-        {canPurchase && course.purchaseUrl ? <Button href={course.purchaseUrl} target="_blank" rel="noopener noreferrer">{lang === "en" ? "Purchase the course" : "לרכישת הקורס"}{course.price != null ? ` — ${course.price} ${course.currency || "₪"}` : ""}</Button> : <p className="font-serif text-2xl font-bold text-ink">{lang === "en" ? "Coming soon" : "בקרוב"}</p>}
+        {canPurchase && course.purchaseUrl ? <Button href={course.purchaseUrl} target="_blank" rel="noopener noreferrer">{lang === "en" ? "Purchase the course" : "לרכישת הקורס"}{course.priceLabel ? ` — ${course.priceLabel}` : ""}</Button> : <p className="font-serif text-2xl font-bold text-ink">{lang === "en" ? "Coming soon" : "בקרוב"}</p>}
       </div>
     </div>
   );
