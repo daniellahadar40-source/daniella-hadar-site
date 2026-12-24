@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 // TODO (צריך חיבור): לא נמצא בקוד או באתר קישור קיים לדף תשלום האפסייל בקארדקום עבור קורס תו נכה, ולכן לא הומצא קישור. יש להחליף את הערך הבא בקישור התשלום הרשמי לפני פרסום לפרודקשן.
-const UPSELL_PAYMENT_URL = "#TODO-cardcom-upsell-link";
+const  UPSELL_PAYMENT_URL="https://secure.cardcom.solutions/EA/EA5/2xuKZHKtEag4c2skyAowg/PaymentSP";
 
 export default function TodaPage() {
   return (
