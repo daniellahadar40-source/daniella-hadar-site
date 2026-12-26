@@ -47,7 +47,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-base text-ink/80 md:text-lg">
             <span className="rounded-full bg-white/75 px-4 py-2"><strong className={strong}>שעה אחת</strong></span>
             <span className="rounded-full bg-white/75 px-4 py-2"><strong className={strong}>גישה ללא הגבלת זמן</strong></span>
-            <span className="rounded-full bg-white/75 px-4 py-2"><strong className={strong}>תשלום מאובטח</strong> בקארדקום</span>
+            <span className="rounded-full bg-white/75 px-4 py-2"><strong className={strong}>תשלום מאובטח</strong>{" "}בקארדקום</span>
           </div>
         </div>
 
