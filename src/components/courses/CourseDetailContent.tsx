@@ -24,6 +24,32 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
         <SectionLabel>קורס דיגיטלי</SectionLabel>
         <h1 className="mb-10 font-serif text-5xl font-bold leading-tight text-ink md:text-6xl">{course.title}</h1>
 
+        <div className="mb-14 text-xl leading-[1.85] text-ink/85 md:text-2xl md:leading-[1.8]">
+          <h2 className="mb-7 font-serif text-3xl font-bold leading-tight text-ink md:text-4xl">
+            מכירים את התחושה הזאת?
+          </h2>
+          <div className="space-y-2">
+            <p>עוד טופס.</p>
+            <p>עוד מסמך שחסר.</p>
+            <p>עוד מכתב שלא ברור מה הוא בעצם אומר.</p>
+          </div>
+          <div className="mt-9 space-y-2">
+            <p>אתם יודעים שמשהו מגיע לכם.</p>
+            <p>
+              אבל לא יודעים <strong className={strong}>מאיפה מתחילים</strong>,
+            </p>
+            <p>מה שולחים,</p>
+            <p>ובאיזה סדר.</p>
+          </div>
+          <div className="mt-9 space-y-2">
+            <p>והתסכול?</p>
+            <p>הוא לא מהמחלה.</p>
+            <p>הוא מהבלבול.</p>
+          </div>
+          <p className="mt-9">
+            <strong className={strong}>בדיוק בשביל זה הקורס הזה נולד.</strong>
+          </p>
+        </div>
         <div className="space-y-6 text-xl leading-[1.85] text-ink/85 md:text-2xl md:leading-[1.8]">
           <p><strong className={accent}>בירוקרטיה יכולה להיות מובנת לכולם</strong>, לא רק למומחים.</p>
           <p>בקורס קצר וברור <strong className={strong}>נעשה סדר בדרך לקצבה</strong>:</p>
