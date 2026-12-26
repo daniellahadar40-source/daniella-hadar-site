@@ -62,6 +62,25 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
         </div>
 
         <div className="mt-12 space-y-2 rounded-[2rem] border border-olive/25 bg-sage/10 px-6 py-7 text-lg leading-[1.85] text-ink/85 md:px-8 md:text-xl">
+          <img
+            src="/images/daniella-portrait-main.jpg"
+            alt="דניאלה
+            הדר"
+            className="mx-auto
+            mb-5
+            h-64
+            w-48
+            rounded-[1.5rem]
+            border-4
+            border-white/70
+            object-cover
+            object-top
+            shadow-md
+            sm:float-left
+            sm:mb-3
+            sm:ml-0
+            sm:mr-6"
+            />
           <p>אני <strong className={strong}>דניאלה הדר</strong>, עובדת סוציאלית קלינית,</p>
           <p>עם <strong className={strong}>למעלה מעשור</strong> בתוך המערכת הציבורית.</p>
           <p>אני מלווה אנשים במיצוי זכויות ומתרגמת את שפת המערכת לשפה של בני אדם —</p>
@@ -69,6 +88,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
         </div>
 
         <div className="my-16 rounded-[2rem] border border-olive/20 bg-olive/10 p-8 text-center shadow-sm md:p-10">
+          
           <Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-2xl md:w-auto md:px-14">להצטרף לקורס — 147 ₪</Button>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-base text-ink/80 md:text-lg">
             <span className="rounded-full bg-white/75 px-4 py-2"><strong className={strong}>שעה אחת</strong></span>
