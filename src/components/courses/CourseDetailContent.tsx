@@ -16,7 +16,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
 
   // תיקון 5 (Preview): דף הקורס הזה מנוסח בקוד לכולם, בלי לשנות תוכן CMS חי.
   if (courseRaw.slug === "ksavah-bli-byurokratya") {
-    const purchaseHref = course.purchaseUrl || "#";
+    const purchaseHref = "https://secure.cardcom.solutions/EA/EA5/4q4ETCd0KEmHHJ426CiexA";
     const strong = "font-bold text-ink";
     const accent = "font-bold text-terracotta";
     return (
@@ -117,7 +117,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
             <li><strong className={strong}>התשלום מאובטח</strong> בקארדקום.<br />החשבונית ופרטי הגישה <strong className={strong}>נשלחים למייל</strong>.</li>
             <li>הקורס נותן <strong className={strong}>ידע, סדר וכלים</strong>.<br />התוצאות משתנות, ו<strong className={strong}>אין הבטחה לאישור קצבה</strong>.</li>
           </ul>
-          <div className="mt-10 text-center"><Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-2xl md:w-auto md:px-14">להצטרף לקורס — 147 ₪</Button></div>
+          <p className="mt-10 text-center text-sm text-ink/70">בהשלמת הרכישה את מאשרת את <a href="/takanon" className="underline">התקנון ותנאי הביטול</a> ואת <a href="/privacy-policy" className="underline">מדיניות הפרטיות</a></p><div className="mt-4 text-center"><Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-2xl md:w-auto md:px-14">להצטרף לקורס — 147 ₪</Button></div>
         </section>
 
         <h2 className="mb-3 font-serif text-4xl font-bold leading-tight text-ink md:text-[2.75rem]">שאלות נפוצות</h2>
