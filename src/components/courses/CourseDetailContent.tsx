@@ -16,13 +16,13 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
 
   // תיקון 5 (Preview): דף הקורס הזה מנוסח בקוד לכולם, בלי לשנות תוכן CMS חי.
   if (courseRaw.slug === "ksavah-bli-byurokratya") {
-    const purchaseHref = course.purchaseUrl || "#";
+    const purchaseHref = "https://secure.cardcom.solutions/EA/EA5/4q4ETCd0KEmHHJ426CiexA";
     const strong = "font-bold text-ink";
     const accent = "font-bold text-terracotta";
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 md:px-6 md:py-24" dir="rtl">
         <SectionLabel>קורס דיגיטלי</SectionLabel>
-        <h1 className="mb-10 font-serif text-5xl font-bold leading-tight text-ink md:text-6xl">{course.title}</h1>
+        <h1 className="mb-6 font-serif text-5xl font-bold leading-tight text-ink md:text-6xl">{course.title}</h1><p className="mb-6 text-xl leading-relaxed text-ink/85 md:text-2xl">כנראה שמגיע לך כסף מביטוח לאומי — כאן אני מראה לך צעד אחר צעד איך בודקים ומגישים, בלי בירוקרטיות מיותרות.</p><div className="mb-10"><Button href={purchaseHref} target="_blank" rel="noopener noreferrer" variant="terracotta" className="w-full text-xl">להצטרף לקורס — 147 ₪</Button><p className="mt-3 text-center text-base text-ink/70">שעה אחת • גישה ללא הגבלת זמן • תשלום מאובטח</p><p className="mt-1 text-center text-sm text-ink/60">ביטול לפי <a href="/takanon" className="underline">התקנון ותנאי הביטול</a></p><p className="mt-4 text-center font-bold text-ink">149 כבר הצטרפו לקורס</p><blockquote className="mt-3 rounded-[2rem] border border-ink/10 bg-white/60 px-6 py-5 text-center text-lg leading-relaxed text-ink/85">”כמעט שילמתי עמלות מטורפות לאיש מקצוע שרצה 20% מהקצבה לכל החיים. הקורס שלך עזר לי להגיש לבד תוך שעה ולבלום את העמלות.“<footer className="mt-2 text-base font-bold text-ink">אליעזר ג.</footer></blockquote></div><div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 p-3 backdrop-blur md:hidden"><Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-lg">להצטרף לקורס — 147 ₪</Button></div>
 
         <div className="mb-14 text-xl leading-[1.85] text-ink/85 md:text-2xl md:leading-[1.8]">
           <h2 className="mb-7 font-serif text-3xl font-bold leading-tight text-ink md:text-4xl">
@@ -117,7 +117,7 @@ export default function CourseDetailContent({ course: courseRaw }: { course: Cou
             <li><strong className={strong}>התשלום מאובטח</strong> בקארדקום.<br />החשבונית ופרטי הגישה <strong className={strong}>נשלחים למייל</strong>.</li>
             <li>הקורס נותן <strong className={strong}>ידע, סדר וכלים</strong>.<br />התוצאות משתנות, ו<strong className={strong}>אין הבטחה לאישור קצבה</strong>.</li>
           </ul>
-          <div className="mt-10 text-center"><Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-2xl md:w-auto md:px-14">להצטרף לקורס — 147 ₪</Button></div>
+          <p className="mt-10 text-center text-sm text-ink/70">בהשלמת הרכישה את מאשרת את <a href="/takanon" className="underline">התקנון ותנאי הביטול</a> ואת <a href="/privacy-policy" className="underline">מדיניות הפרטיות</a></p><div className="mt-4 text-center"><Button href={purchaseHref} target="_blank" rel="noopener noreferrer" className="w-full text-2xl md:w-auto md:px-14">להצטרף לקורס — 147 ₪</Button></div>
         </section>
 
         <h2 className="mb-3 font-serif text-4xl font-bold leading-tight text-ink md:text-[2.75rem]">שאלות נפוצות</h2>

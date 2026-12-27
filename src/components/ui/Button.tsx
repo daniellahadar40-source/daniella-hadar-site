@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "inverse" | "sage" | "terracotta-outline";
+type Variant = "primary" | "secondary" | "ghost" | "inverse" | "sage" | "terracotta" | "terracotta-outline";
 
 const variantClasses: Record<Variant, string> = {
   primary: "rounded-full bg-smoked-blue px-7 py-3 font-semibold text-cream transition hover:opacity-90",
@@ -10,7 +10,7 @@ const variantClasses: Record<Variant, string> = {
   ghost: "font-semibold text-smoked-blue transition hover:underline",
   inverse: "rounded-full bg-cream px-7 py-3 font-semibold text-ink transition hover:opacity-90",
   sage: "rounded-full bg-sage px-7 py-3 font-semibold text-ink transition hover:opacity-90",
-  "terracotta-outline":
+  terracotta: "rounded-full bg-terracotta px-7 py-3 font-semibold text-white transition hover:opacity-90", "terracotta-outline":
     "rounded-full border border-terracotta/50 bg-terracotta/10 px-7 py-3 font-semibold text-terracotta transition hover:bg-terracotta/15",
 };
 
